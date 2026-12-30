@@ -664,17 +664,7 @@ function refreshAdminLiveData() {
   }
 }
 
-setInterval(() => {
-  if (document.visibilityState === "visible") {
-    refreshAdminLiveData();
-  }
-}, ADMIN_LIVE_REFRESH_MS);
-
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") {
-    refreshAdminLiveData();
-  }
-});
+// Auto-refresh disabled — data refreshes only when clicking the Refresh button
 
 /***********************
  * ADMIN DAILY WORK REPORT
@@ -1197,7 +1187,17 @@ async function loadAdminStatus() {
 
     const data = await res.json();
 
-    adminStatusText.innerText = `Status: ${data.status}`;
+    const metaMap = {
+      PRESENT: { label: "PRESENT", color: "#10b981", glow: "rgba(16, 185, 129, 0.2)" },
+      CHECKED_IN: { label: "CHECKED_IN", color: "#2563eb", glow: "rgba(37, 99, 235, 0.2)" },
+      ABSENT: { label: "ABSENT", color: "#dc2626", glow: "rgba(220, 38, 38, 0.2)" },
+      HOLIDAY: { label: "HOLIDAY", color: "#0ea5e9", glow: "rgba(14, 165, 233, 0.2)" },
+      ON_LEAVE: { label: "ON_LEAVE", color: "#7c3aed", glow: "rgba(124, 58, 237, 0.2)" },
+      LATE: { label: "LATE", color: "#d97706", glow: "rgba(217, 119, 6, 0.2)" },
+      PAUSED: { label: "PAUSED", color: "#f59e0b", glow: "rgba(245, 158, 11, 0.2)" }
+    };
+    const meta = metaMap[data.status] || { label: data.status || "UNKNOWN", color: "#64748b", glow: "rgba(100, 116, 139, 0.2)" };
+    adminStatusText.innerHTML = `<div class="ribbon-status-indicator" style="background:${meta.color}; box-shadow: 0 0 0 4px ${meta.glow};"></div> Status: ${meta.label}`;
 
     adminCheckInBtn.disabled = data.status !== "ABSENT";
     adminCheckOutBtn.disabled = data.status !== "CHECKED_IN";

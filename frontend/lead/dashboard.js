@@ -214,7 +214,17 @@ async function loadMyStatus() {
     });
 
     const data = await res.json();
-    statusText.innerText = `Status: ${data.status}`;
+    const metaMap = {
+      PRESENT: { label: "PRESENT", color: "#10b981", glow: "rgba(16, 185, 129, 0.2)" },
+      CHECKED_IN: { label: "CHECKED_IN", color: "#2563eb", glow: "rgba(37, 99, 235, 0.2)" },
+      ABSENT: { label: "ABSENT", color: "#dc2626", glow: "rgba(220, 38, 38, 0.2)" },
+      HOLIDAY: { label: "HOLIDAY", color: "#0ea5e9", glow: "rgba(14, 165, 233, 0.2)" },
+      ON_LEAVE: { label: "ON_LEAVE", color: "#7c3aed", glow: "rgba(124, 58, 237, 0.2)" },
+      LATE: { label: "LATE", color: "#d97706", glow: "rgba(217, 119, 6, 0.2)" },
+      PAUSED: { label: "PAUSED", color: "#f59e0b", glow: "rgba(245, 158, 11, 0.2)" }
+    };
+    const meta = metaMap[data.status] || { label: data.status || "UNKNOWN", color: "#64748b", glow: "rgba(100, 116, 139, 0.2)" };
+    statusText.innerHTML = `<div class="ribbon-status-indicator" style="background:${meta.color}; box-shadow: 0 0 0 4px ${meta.glow};"></div> Status: ${meta.label}`;
 
     checkInBtn.disabled = data.status !== "ABSENT";
     checkOutBtn.disabled = data.status !== "CHECKED_IN";
@@ -901,7 +911,6 @@ document.addEventListener("DOMContentLoaded", () => {
   loadMyAttendancePercentage();
   loadMyProjectStats();
   loadNotifications();
-  setInterval(loadNotifications, 60000);
   loadMyLeaveBalance();
   loadMyLeaveRequests();
   loadMyWorkReports();
@@ -1077,17 +1086,7 @@ function refreshLeadLiveData() {
   }
 }
 
-setInterval(() => {
-  if (document.visibilityState === "visible") {
-    refreshLeadLiveData();
-  }
-}, LEAD_LIVE_REFRESH_MS);
-
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") {
-    refreshLeadLiveData();
-  }
-});
+// Auto-refresh disabled — data refreshes only when clicking the Refresh button
 
 /* ================= WEEK RANGE HELPER ================= */
 function getWeekRange() {
@@ -1212,13 +1211,12 @@ async function loadMyWeeklyReports() {
       };
       return `
         <tr>
-          <td class="ps-4">
-            <div class="fw-bold text-dark">${ws} – ${we}</div>
-            <div class="text-muted" style="font-size: 10px;">CYCLE NODE</div>
+          <td class="ps-4" style="white-space:nowrap;">
+            <span class="nx-week-chip"><i class="bi bi-calendar-week text-primary"></i>${ws} – ${we}</span>
           </td>
-          <td><span class="badge bg-primary-subtle text-primary border-0 rounded-pill px-3 py-2">${truncate(r.skills_learned)}</span></td>
-          <td><div class="small fw-medium">${truncate(r.project_update)}</div></td>
-          <td class="pe-4 text-muted small">${truncate(r.work_done)}</td>
+          <td><span class="nx-skill-note">${truncate(r.skills_learned)}</span></td>
+          <td><div class="small fw-medium text-dark" style="line-height:1.45;">${truncate(r.project_update)}</div></td>
+          <td class="pe-4 text-muted small" style="line-height:1.45;">${truncate(r.work_done)}</td>
         </tr>`;
     }).join("");
 
@@ -1262,12 +1260,13 @@ async function loadMyWorkReports() {
       const workText = r.work_done.length > 120 ? r.work_done.slice(0, 120) + "…" : r.work_done;
       return `
         <tr>
-          <td class="ps-4">
-             <div class="fw-bold text-dark">${dateStr}</div>
-             <div class="text-muted" style="font-size: 10px;">DAILY REPORT</div>
+          <td class="ps-4" style="white-space:nowrap;">
+            <div class="fw-bold text-dark" style="font-size:0.84rem;">${dateStr}</div>
           </td>
-          <td class="fw-medium text-primary">${r.title || "Daily Report"}</td>
-          <td class="pe-4 text-muted small">${workText}</td>
+          <td>
+            <span class="nx-report-pill"><i class="bi bi-file-earmark-text"></i>${r.title || "Daily Report"}</span>
+          </td>
+          <td class="pe-4 text-secondary small" style="line-height:1.45;">${workText}</td>
         </tr>`;
     }).join("");
 
@@ -1433,13 +1432,13 @@ async function loadMyLeaveRequests() {
 
 /* ================= ATTENDANCE HISTORY ================= */
 const STATUS_STYLE = {
-  PRESENT: { bg: "#dcfce7", color: "#15803d", label: "Present" },
-  CHECKED_IN: { bg: "#dbeafe", color: "#1d4ed8", label: "Checked In" },
-  ABSENT: { bg: "#fee2e2", color: "#dc2626", label: "Absent" },
-  LATE: { bg: "#fef9c3", color: "#a16207", label: "Late" },
-  ON_LEAVE: { bg: "#ede9fe", color: "#7c3aed", label: "On Leave" },
-  HOLIDAY: { bg: "#e0f2fe", color: "#0369a1", label: "Holiday" },
-  MISSED_CHECKOUT: { bg: "#fecaca", color: "#991b1b", label: "Missed Checkout ⚠️" },
+  PRESENT: { bg: "#ecfdf5", color: "#059669", border: "#a7f3d0", dot: "#10b981", label: "Present" },
+  CHECKED_IN: { bg: "#eff6ff", color: "#1d4ed8", border: "#bfdbfe", dot: "#3b82f6", label: "Checked In" },
+  ABSENT: { bg: "#fef2f2", color: "#dc2626", border: "#fecaca", dot: "#ef4444", label: "Absent" },
+  LATE: { bg: "#fffbeb", color: "#b45309", border: "#fde68a", dot: "#f59e0b", label: "Late" },
+  ON_LEAVE: { bg: "#f5f3ff", color: "#6d28d9", border: "#ddd6fe", dot: "#8b5cf6", label: "On Leave" },
+  HOLIDAY: { bg: "#f0f9ff", color: "#0369a1", border: "#bae6fd", dot: "#0ea5e9", label: "Holiday" },
+  MISSED_CHECKOUT: { bg: "#fef2f2", color: "#991b1b", border: "#fca5a5", icon: "bi-exclamation-triangle-fill", label: "Missed Checkout" },
 };
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -1482,38 +1481,45 @@ async function loadMyAttendanceHistory() {
       const otMin = r.overtime_minutes ? Number(r.overtime_minutes) : 0;
 
       const earlyBadge = earlyMin > 0
-        ? `<span style="background:#fee2e2; color:#dc2626; padding:2px 8px; border-radius:4px; font-size:0.75rem; font-weight:600;">${earlyMin}</span>`
+        ? `<span class="badge-sys badge-danger">${earlyMin} min</span>`
         : `<span class="text-muted">—</span>`;
 
       const otBadge = otMin > 0
-        ? `<span style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:4px; font-size:0.75rem; font-weight:600;">${otMin}</span>`
+        ? `<span class="badge-sys badge-success">${otMin} min</span>`
+        : `<span class="text-muted">—</span>`;
+
+      const statusIndicator = s.icon
+        ? `<i class="bi ${s.icon}" style="font-size:0.72rem;"></i>`
+        : `<span style="width:6px;height:6px;border-radius:50%;background:${s.dot || s.color};flex-shrink:0;"></span>`;
+      const shiftBadge = r.shift_name
+        ? `<span style="background:#f8fafc;color:#475569;border:1px solid #e2e8f0;padding:3px 9px;border-radius:7px;font-size:0.74rem;font-weight:600;white-space:nowrap;">${r.shift_name}</span>`
         : `<span class="text-muted">—</span>`;
 
       return `
         <tr>
-          <td class="ps-4">
-             <div class="fw-bold text-dark">${dateStr}</div>
-             <div class="text-muted" style="font-size: 10px;">${dayName.toUpperCase()}</div>
+          <td class="ps-4" style="white-space:nowrap;">
+             <div class="fw-bold text-dark" style="font-size:0.84rem;">${dateStr}</div>
+             <div class="text-muted" style="font-size:10px;letter-spacing:0.05em;font-weight:600;">${dayName.toUpperCase()}</div>
           </td>
-          <td><div class="small fw-medium">${fmtIST(r.check_in)}</div></td>
-          <td><div class="small fw-medium">${fmtIST(r.check_out)}</div></td>
-          <td><span style="background:${s.bg}; color:${s.color}; padding:4px 12px; border-radius:6px; font-size:0.75rem; font-weight:700;">${s.label}</span></td>
-          <td><div class="text-muted small">${r.shift_name || "—"}</div></td>
+          <td><div class="small fw-medium text-dark" style="font-variant-numeric:tabular-nums;">${fmtIST(r.check_in)}</div></td>
+          <td><div class="small fw-medium text-dark" style="font-variant-numeric:tabular-nums;">${fmtIST(r.check_out)}</div></td>
+          <td><span style="background:${s.bg};color:${s.color};border:1px solid ${s.border || 'transparent'};padding:4px 10px;border-radius:999px;font-size:0.73rem;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">${statusIndicator}${s.label}</span></td>
+          <td>${shiftBadge}</td>
           <td>${earlyBadge}</td>
           <td class="pe-4">${otBadge}</td>
         </tr>`;
     }).join("");
 
     summaryBar.innerHTML = [
-      `<span>✅ Present: <strong>${counts.PRESENT}</strong></span>`,
-      `<span>🔵 Checked-In: <strong>${counts.CHECKED_IN}</strong></span>`,
-      `<span>❌ Absent: <strong>${counts.ABSENT}</strong></span>`,
-      `<span>⏰ Late: <strong>${counts.LATE}</strong></span>`,
-      `<span>🟣 On Leave: <strong>${counts.ON_LEAVE}</strong></span>`,
-      `<span>🏖️ Holiday: <strong>${counts.HOLIDAY}</strong></span>`,
-      totalEarly > 0 ? `<span>⚠️ Early: <strong style="color:#dc2626;">${totalEarly} min</strong></span>` : "",
-      totalOT > 0 ? `<span>💪 OT: <strong style="color:#15803d;">${totalOT} min</strong></span>` : "",
-    ].filter(Boolean).join(`<span class='mx-1'>·</span>`);
+      `<span class="nx-sum-chip"><span class="nx-sum-dot" style="background:#10b981;"></span>Present: <strong class="text-dark">${counts.PRESENT}</strong></span>`,
+      `<span class="nx-sum-chip"><span class="nx-sum-dot" style="background:#3b82f6;"></span>Checked-In: <strong class="text-dark">${counts.CHECKED_IN}</strong></span>`,
+      `<span class="nx-sum-chip"><span class="nx-sum-dot" style="background:#ef4444;"></span>Absent: <strong class="text-dark">${counts.ABSENT}</strong></span>`,
+      `<span class="nx-sum-chip"><span class="nx-sum-dot" style="background:#f59e0b;"></span>Late: <strong class="text-dark">${counts.LATE}</strong></span>`,
+      `<span class="nx-sum-chip"><span class="nx-sum-dot" style="background:#8b5cf6;"></span>On Leave: <strong class="text-dark">${counts.ON_LEAVE}</strong></span>`,
+      `<span class="nx-sum-chip"><span class="nx-sum-dot" style="background:#64748b;"></span>Holiday: <strong class="text-dark">${counts.HOLIDAY}</strong></span>`,
+      totalEarly > 0 ? `<span class="nx-sum-chip"><span class="nx-sum-dot" style="background:#dc2626;"></span>Early: <strong style="color:#dc2626;">${totalEarly} min</strong></span>` : "",
+      totalOT > 0 ? `<span class="nx-sum-chip"><span class="nx-sum-dot" style="background:#059669;"></span>OT: <strong style="color:#059669;">${totalOT} min</strong></span>` : "",
+    ].filter(Boolean).join("");
 
   } catch (err) {
     console.error("Attendance history error:", err);
@@ -1532,52 +1538,53 @@ async function loadMyAttendancePercentage() {
     const container = document.getElementById('attendancePercentageCard');
     if (!container) return;
 
-    let html = '';
+    const renderMetricCard = (title, pct, present, total, fromStr, toStr, mode) => {
+      const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+      let accent = '#10b981', soft = '#ecfdf5', status = 'Healthy';
+      if (mode === 'overall' && clamped >= 75) {
+        accent = '#4f46e5'; soft = '#eef2ff'; status = 'On Track';
+      } else if (clamped < 50) {
+        accent = '#ef4444'; soft = '#fef2f2'; status = 'Critical';
+      } else if (clamped < 75) {
+        accent = '#f59e0b'; soft = '#fffbeb'; status = 'Needs Focus';
+      }
+      return `
+        <div class="nx-att-kpi-card" style="--att-accent:${accent}; --att-soft:${soft};">
+          <div class="nx-att-kpi-top">
+            <div>
+              <div class="nx-att-kpi-title">${title}</div>
+              <div class="nx-att-kpi-value">${clamped}%</div>
+            </div>
+            <span class="nx-att-kpi-pill">${status}</span>
+          </div>
+          <div class="nx-att-kpi-track">
+            <div class="nx-att-kpi-fill" style="width:${clamped}%;"></div>
+          </div>
+          <div class="nx-att-kpi-meta">
+            <span><strong>${present}</strong> / ${total} working days</span>
+            <span>${fromStr} – ${toStr}</span>
+          </div>
+        </div>`;
+    };
+
+    let cards = '';
 
     if (monthRes.ok) {
       const data = await monthRes.json();
-      const pct = data.percentage;
       const from = new Date(data.from).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'UTC' });
       const to = new Date(data.to).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'UTC' });
-      const color = pct >= 75 ? '#15803d' : pct >= 50 ? '#b45309' : '#dc2626';
-      const bg = pct >= 75 ? '#dcfce7' : pct >= 50 ? '#fef3c7' : '#fee2e2';
-      const emoji = pct >= 75 ? '🟢' : pct >= 50 ? '🟡' : '🔴';
-      html += `
-        <div style="background:${bg}; border:2px solid ${color}; border-radius:12px; padding:14px 20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:8px;">
-          <div style="font-size:2.2rem; font-weight:800; color:${color};">${emoji} ${pct}%</div>
-          <div>
-            <div style="font-weight:700; color:${color}; font-size:0.95rem;">Monthly Attendance (10th – Today)</div>
-            <div style="font-size:0.82rem; color:#64748b;">
-              ${data.present_days} present / ${data.effective_working_days} working days
-              &nbsp;·&nbsp; ${from} – ${to}
-            </div>
-          </div>
-        </div>`;
+      cards += renderMetricCard('Monthly Attendance (10th – Today)', data.percentage, data.present_days, data.effective_working_days, from, to, 'month');
     }
 
     if (overallRes.ok) {
       const ov = await overallRes.json();
-      const opct = ov.percentage;
       const ofrom = new Date(ov.from).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'UTC' });
       const oto = new Date(ov.to).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'UTC' });
-      const ocolor = opct >= 75 ? '#1d4ed8' : opct >= 50 ? '#b45309' : '#dc2626';
-      const obg = opct >= 75 ? '#dbeafe' : opct >= 50 ? '#fef3c7' : '#fee2e2';
-      const oemoji = opct >= 75 ? '🔵' : opct >= 50 ? '🟡' : '🔴';
-      html += `
-        <div style="background:${obg}; border:2px solid ${ocolor}; border-radius:12px; padding:14px 20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
-          <div style="font-size:2.2rem; font-weight:800; color:${ocolor};">${oemoji} ${opct}%</div>
-          <div>
-            <div style="font-weight:700; color:${ocolor}; font-size:0.95rem;">Overall Attendance (10 Jul – Today)</div>
-            <div style="font-size:0.82rem; color:#64748b;">
-              ${ov.present_days} present / ${ov.effective_working_days} working days
-              &nbsp;·&nbsp; ${ofrom} – ${oto}
-            </div>
-          </div>
-        </div>`;
+      cards += renderMetricCard('Overall Attendance (10 Jul – Today)', ov.percentage, ov.present_days, ov.effective_working_days, ofrom, oto, 'overall');
     }
 
-    container.innerHTML = html;
-    container.style.display = 'block';
+    container.innerHTML = cards ? `<div class="nx-att-kpi-grid">${cards}</div>` : '';
+    container.style.display = cards ? 'block' : 'none';
   } catch (err) {
     console.error('Attendance percentage error:', err);
   }
@@ -1605,18 +1612,54 @@ async function loadNotifications() {
     }
 
     if (notifs.length === 0) {
-      list.innerHTML = `<div class="notif-empty">No notifications yet</div>`;
+      list.innerHTML = `<div class="notif-empty"><i class="bi bi-bell-slash fs-4 opacity-50"></i><span>No notifications yet</span></div>`;
       return;
     }
 
-    list.innerHTML = notifs.map(n => `
-      <div class="notif-item ${n.is_read ? "" : "unread"}"
-           data-id="${n.id}"
-           onclick="markOneRead(event, ${n.id}, this)">
-        <div>${n.message}</div>
-        <div class="notif-time">${new Date(n.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</div>
-      </div>
-    `).join("");
+    const categorizeNotif = (raw) => {
+      const cleaned = String(raw || "")
+        .replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F\s]+/u, "")
+        .replace(/\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+([A-Z][a-z]{2})\s+(\d{1,2})\s+(\d{4})\s+\d{2}:\d{2}:\d{2}\s+GMT[+-]\d{4}\s*\([^)]*\)/g, "$2 $1 $3")
+        .trim();
+      const lower = cleaned.toLowerCase();
+
+      if (lower.includes("forgot") || lower.includes("missed") || lower.includes("early")) {
+        return { cls: "notif-icon--amber", icon: "bi-exclamation-triangle-fill", text: cleaned };
+      }
+      if (lower.includes("announcement") || lower.includes("holiday")) {
+        return { cls: "notif-icon--indigo", icon: "bi-megaphone-fill", text: cleaned };
+      }
+      if (lower.includes("overtime")) {
+        return { cls: "notif-icon--green", icon: "bi-clock-history", text: cleaned };
+      }
+      if (lower.includes("rejected")) {
+        return { cls: "notif-icon--rose", icon: "bi-x-circle-fill", text: cleaned };
+      }
+      if (lower.includes("approved")) {
+        return { cls: "notif-icon--green", icon: "bi-check-circle-fill", text: cleaned };
+      }
+      if (lower.includes("reminder")) {
+        return { cls: "notif-icon--blue", icon: "bi-bell-fill", text: cleaned };
+      }
+      return { cls: "notif-icon--slate", icon: "bi-info-circle-fill", text: cleaned || String(raw || "") };
+    };
+
+    list.innerHTML = notifs.map(n => {
+      const meta = categorizeNotif(n.message);
+      const timeStr = new Date(n.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+      return `
+        <div class="notif-item ${n.is_read ? "" : "unread"}"
+             data-id="${n.id}"
+             onclick="markOneRead(event, ${n.id}, this)">
+          <span class="notif-icon ${meta.cls}" aria-hidden="true"><i class="bi ${meta.icon}"></i></span>
+          <div class="notif-body">
+            <div class="notif-msg">${meta.text}</div>
+            <div class="notif-time"><i class="bi bi-clock"></i>${timeStr}</div>
+          </div>
+          <span class="notif-unread-dot" aria-hidden="true"></span>
+        </div>
+      `;
+    }).join("");
 
   } catch (err) {
     console.error("Load notifications error:", err);

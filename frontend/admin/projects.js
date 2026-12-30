@@ -267,5 +267,42 @@ async function exportProjectsExcel() {
   }
 }
 
+/* ================= GEO-FENCE TOGGLE SYNC ================= */
+const geoToggle = document.getElementById("geoToggle");
+
+async function loadGeoSetting() {
+  if (!geoToggle) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/geo-setting`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    geoToggle.checked = !!data.geo_enabled;
+  } catch (err) {
+    console.error("Load geo failed:", err);
+  }
+}
+
+geoToggle?.addEventListener("change", async () => {
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/geo-setting`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({ is_enabled: geoToggle.checked })
+    });
+    if (!res.ok) {
+      geoToggle.checked = !geoToggle.checked;
+    }
+  } catch (err) {
+    console.error("Update geo failed:", err);
+    geoToggle.checked = !geoToggle.checked;
+  }
+});
+
 /* ================= INIT ================= */
+loadGeoSetting();
 loadProjects();

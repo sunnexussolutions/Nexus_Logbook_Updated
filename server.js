@@ -20,6 +20,8 @@ const workReportRoutes = require("./src/routes/workReportRoutes");
 const leadRoutes = require("./src/routes/leadRoutes");
 const notificationRoutes = require("./src/routes/notificationRoutes");
 const testRoutes = require("./src/routes/testRoutes");
+const calendarRoutes = require("./src/routes/calendarRoutes");
+const reviewRoutes = require("./src/routes/reviewRoutes");
 
 app.get("/", (req, res) =>
   res.status(200).json({ status: "OK", message: "API is running" })
@@ -34,6 +36,8 @@ app.use("/api/work", workReportRoutes);
 app.use("/api/lead", leadRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/test", testRoutes);
+app.use("/api/calendar", calendarRoutes);
+app.use("/api/review", reviewRoutes);
 
 /* ================= DB INIT (runs async, non-blocking) ================= */
 (async () => {
@@ -43,8 +47,10 @@ app.use("/api/test", testRoutes);
     require("./src/models/createAttendanceTables");
     const createUserPausesTable = require("./src/models/createUserPausesTable");
     const addShiftCheckoutColumns = require("./src/models/addShiftCheckoutColumns");
+    const ensureFeatureColumns = require("./src/models/ensureFeatureColumns");
     await createUserPausesTable();
     await addShiftCheckoutColumns();
+    await ensureFeatureColumns();
   } catch (e) {
     console.error("DB init error (non-fatal):", e.message);
   }

@@ -489,5 +489,35 @@ router.post("/announcements", verifyToken, isAdmin, broadcastAnnouncement);
 router.post("/send-message", verifyToken, isAdmin, sendPersonalMessage);
 router.patch("/team-member/:id/status", verifyToken, isAdmin, toggleUserStatus);
 
+// F5: Unblock user check-in (after unexcused absence block) & list blocked users
+router.get("/blocked-users", verifyToken, isAdmin, async (req, res) => {
+  try {
+    const pool = require("../config/db");
+    const r = await pool.query(
+      `SELECT id, user_id, name, email, role, block_reason, COALESCE(missed_checkout_count, 0) AS missed_checkout_count
+       FROM users WHERE checkin_blocked = TRUE ORDER BY name ASC`
+    );
+    res.json(r.rows);
+  } catch (err) {
+    console.error("Blocked users error:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+router.post("/users/:id/unblock-checkin", verifyToken, isAdmin, async (req, res) => {
+  try {
+    const pool = require("../config/db");
+    const uid = Number(req.params.id);
+    await pool.query(
+      "UPDATE users SET checkin_blocked = FALSE, block_reason = NULL WHERE id = $1",
+      [uid]
+    );
+    res.json({ message: "Check-in unlocked for user." });
+  } catch (err) {
+    console.error("Unblock check-in error:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 
 module.exports = router;

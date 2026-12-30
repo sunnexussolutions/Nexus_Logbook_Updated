@@ -48,6 +48,55 @@ const runAttendanceAutomation = () => {
 
       console.log(`✅ Attendance row seeder done (${result.rowCount} rows inserted as ${fallbackStatus})`);
 
+      // F5: If it was a working day (ABSENT), block next-day check-in & deduct 1 leave for unexcused absences
+      if (fallbackStatus === "ABSENT" && result.rowCount > 0) {
+        const unexcused = await pool.query(`
+          SELECT a.user_id
+          FROM attendance a
+          JOIN users u ON u.id = a.user_id
+          WHERE a.date = $1
+            AND a.status = 'ABSENT'
+            AND u.role <> 'ADMIN'
+            AND NOT EXISTS (
+              SELECT 1 FROM leave_requests lr
+              WHERE lr.user_id = a.user_id
+                AND lr.status IN ('APPROVED', 'PENDING')
+                AND $1::date BETWEEN lr.from_date AND lr.to_date
+            )
+            AND NOT EXISTS (
+              SELECT 1 FROM user_pauses up
+              WHERE up.user_id = a.user_id
+                AND $1::date BETWEEN up.start_date AND up.end_date
+            )
+        `, [today]);
+
+        for (const row of unexcused.rows) {
+          await pool.query(
+            `UPDATE users
+             SET checkin_blocked = TRUE,
+                 block_reason = $2
+             WHERE id = $1`,
+            [row.user_id, `Check-in blocked: unexcused absence on ${today} without applying leave. Contact Admin to unlock.`]
+          );
+
+          // Deduct 1 leave from leave_balances if row exists
+          await pool.query(
+            `UPDATE leave_balances
+             SET used = COALESCE(used, 0) + 1,
+                 remaining = GREATEST(0, COALESCE(remaining, 0) - 1)
+             WHERE user_id = $1`,
+            [row.user_id]
+          );
+
+          await pool.query(
+            `INSERT INTO notifications (user_id, message, is_read, created_at)
+             VALUES ($1, $2, FALSE, NOW())`,
+            [row.user_id, `Check-in blocked due to unexcused absence on ${today}. 1 leave deducted. Please contact Admin to unlock.`]
+          );
+        }
+        console.log(`🔒 F5 processed ${unexcused.rowCount} unexcused absence(s)`);
+      }
+
     } catch (err) {
       console.error("❌ Attendance row seeder error:", err);
     }

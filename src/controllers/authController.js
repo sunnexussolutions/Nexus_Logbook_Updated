@@ -33,6 +33,7 @@ exports.login = async (req, res) => {
       token,
       role: user.role,
       user_id: user.user_id,
+      name: user.name,
     });
   } catch (err) {
     console.error(err);

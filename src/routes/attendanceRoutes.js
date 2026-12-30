@@ -14,5 +14,6 @@ router.get("/my-leave-balance", verifyToken, attendanceController.getMyLeaveBala
 router.get("/my-leave-requests", verifyToken, attendanceController.getMyLeaveRequests);
 router.get("/my-percentage", verifyToken, attendanceController.getMyAttendancePercentage);
 router.get("/my-overall-percentage", verifyToken, attendanceController.getMyOverallAttendancePercentage);
+router.delete("/leave/:id", verifyToken, attendanceController.cancelLeave);
 
 module.exports = router;

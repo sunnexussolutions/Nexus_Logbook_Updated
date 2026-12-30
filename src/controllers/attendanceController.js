@@ -154,6 +154,18 @@ exports.checkIn = async (req, res) => {
       });
     }
 
+    // F5: Block check-in if flagged for unexcused absence until Admin unlocks
+    const blockCheck = await pool.query(
+      "SELECT checkin_blocked, block_reason FROM users WHERE id = $1 LIMIT 1",
+      [userId]
+    );
+    if (blockCheck.rows[0]?.checkin_blocked) {
+      return res.status(403).json({
+        message: blockCheck.rows[0].block_reason
+          || "Check-in blocked due to unexcused absence without applying leave. Please contact Admin to unlock."
+      });
+    }
+
     const { holiday, isSunday, isNonWorking } = await getNonWorkingMetaByDate(today);
 
     if (isNonWorking) {
@@ -170,13 +182,14 @@ exports.checkIn = async (req, res) => {
     const latitude = parseFloat(req.body.latitude);
     const longitude = parseFloat(req.body.longitude);
 
-    // 🔹 Leave check
+    // 🔹 Leave check (skip HALF_DAY and PERMISSION leaves so user can still check in)
     const leaveCheck = await pool.query(`
       SELECT 1 FROM leave_requests
       WHERE user_id = $1
         AND status = 'APPROVED'
-        AND CURRENT_DATE BETWEEN from_date AND to_date
-    `, [userId]);
+        AND COALESCE(leave_type, 'REGULAR') IN ('REGULAR', 'EMERGENCY')
+        AND $2::date BETWEEN from_date AND to_date
+    `, [userId, today]);
 
     if (leaveCheck.rows.length > 0) {
       return res.status(400).json({ message: "You are on approved leave" });
@@ -412,6 +425,65 @@ exports.checkOut = async (req, res) => {
       return res.status(400).json({
         message: "Please submit today's daily work report before checkout."
       });
+    }
+
+    // F10: Strict shift enforcement based on attendance percentage (< 75% strict; >= 75% 15-min grace)
+    if (userRole !== "ADMIN" && record.check_in) {
+      const shiftRes = await pool.query(
+        `SELECT s.check_in_time, s.check_out_time
+         FROM users u
+         LEFT JOIN shifts s ON s.id = u.shift_id
+         WHERE u.id = $1 LIMIT 1`,
+        [userId]
+      );
+      const shift = shiftRes.rows[0];
+      if (shift && shift.check_in_time && shift.check_out_time) {
+        const toMin = (t) => {
+          const [h, m] = String(t).split(":").map(Number);
+          return (h || 0) * 60 + (m || 0);
+        };
+        let requiredMin = toMin(shift.check_out_time) - toMin(shift.check_in_time);
+        if (requiredMin <= 0) requiredMin += 24 * 60;
+
+        // If approved HALF_DAY today, halve required minutes
+        const hdRes = await pool.query(
+          `SELECT 1 FROM leave_requests
+           WHERE user_id = $1 AND status = 'APPROVED' AND leave_type = 'HALF_DAY'
+             AND $2::date BETWEEN from_date AND to_date LIMIT 1`,
+          [userId, today]
+        );
+        if (hdRes.rows.length > 0) requiredMin = Math.round(requiredMin / 2);
+
+        const workedMin = Math.floor((Date.now() - new Date(record.check_in).getTime()) / 60000);
+
+        // Compute last 30 days attendance percentage
+        const attRes = await pool.query(
+          `SELECT
+             COUNT(*) FILTER (WHERE status IN ('PRESENT', 'LATE', 'CHECKED_IN')) AS present_days,
+             COUNT(*) FILTER (WHERE status IN ('PRESENT', 'LATE', 'CHECKED_IN', 'ABSENT', 'MISSED_CHECKOUT')) AS total_days
+           FROM attendance
+           WHERE user_id = $1 AND date >= ($2::date - INTERVAL '30 days') AND date < $2::date`,
+          [userId, today]
+        );
+        const pDays = Number(attRes.rows[0]?.present_days || 0);
+        const tDays = Number(attRes.rows[0]?.total_days || 0);
+        const attPct = tDays > 0 ? (pDays / tDays) * 100 : 100;
+
+        const graceMin = attPct >= 75 ? 15 : 0;
+        const minAllowed = Math.max(0, requiredMin - graceMin);
+
+        if (workedMin < minAllowed) {
+          const remainingMin = minAllowed - workedMin;
+          const hrs = Math.floor(remainingMin / 60);
+          const mins = remainingMin % 60;
+          const remStr = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+          return res.status(400).json({
+            message: attPct < 75
+              ? `Strict shift active (attendance ${Math.round(attPct)}% < 75%). Please complete ${remStr} more before checking out.`
+              : `Early checkout grace limit (15 min) not reached. Please work ${remStr} more before checking out.`
+          });
+        }
+      }
     }
 
     // Saturday rule for LEAD and MEMBER:
@@ -911,7 +983,7 @@ exports.getLateUsersToday = async (req, res) => {
 exports.applyLeave = async (req, res) => {
   try {
     const userId = req.user.id;
-    const { from_date, to_date, reason } = req.body;
+    const { from_date, to_date, reason, leave_type, permission_from, permission_to } = req.body;
 
     if (!from_date || !to_date || !reason) {
       return res.status(400).json({
@@ -925,13 +997,29 @@ exports.applyLeave = async (req, res) => {
       });
     }
 
-    const requestedDays = await countEffectiveLeaveDays(pool, from_date, to_date);
+    const ALLOWED_TYPES = ["REGULAR", "EMERGENCY", "HALF_DAY", "PERMISSION"];
+    const lType = ALLOWED_TYPES.includes((leave_type || "").toUpperCase())
+      ? leave_type.toUpperCase()
+      : "REGULAR";
 
-    if (requestedDays === 0) {
+    if (lType === "PERMISSION" && (!permission_from || !permission_to)) {
+      return res.status(400).json({
+        message: "Please specify start and end time for Permission / Short leave."
+      });
+    }
+
+    const rawDays = await countEffectiveLeaveDays(pool, from_date, to_date);
+
+    if (rawDays === 0) {
       return res.status(400).json({
         message: "Selected range contains only Sundays and admin holidays"
       });
     }
+
+    // F7 deduction rules: Regular=1/day, Emergency=1/day, Half-day=0.5, Permission/Short=0
+    let requestedDays = rawDays;
+    if (lType === "HALF_DAY") requestedDays = 0.5;
+    else if (lType === "PERMISSION") requestedDays = 0;
 
     const year = new Date(`${from_date}T00:00:00.000Z`).getUTCFullYear();
     const { start: yearStart, end: yearEnd } = getYearBounds(year);
@@ -940,6 +1028,7 @@ exports.applyLeave = async (req, res) => {
        FROM leave_requests
        WHERE user_id = $1
          AND status = 'APPROVED'
+         AND COALESCE(leave_type, 'REGULAR') IN ('REGULAR', 'EMERGENCY')
          AND to_date >= $2::date
          AND from_date <= $3::date`,
       [userId, yearStart, yearEnd]
@@ -958,9 +1047,13 @@ exports.applyLeave = async (req, res) => {
 
     await pool.query(
       `INSERT INTO leave_requests
-       (user_id, from_date, to_date, reason, status, applied_at)
-       VALUES ($1, $2, $3, $4, 'PENDING', NOW())`,
-      [userId, from_date, to_date, reason]
+       (user_id, from_date, to_date, reason, status, applied_at, leave_type, leave_days, permission_from, permission_to)
+       VALUES ($1, $2, $3, $4, 'PENDING', NOW(), $5, $6, $7, $8)`,
+      [
+        userId, from_date, to_date, reason, lType, requestedDays,
+        lType === "PERMISSION" ? permission_from : null,
+        lType === "PERMISSION" ? permission_to : null
+      ]
     );
 
     // Notify admin about extra leave
@@ -1078,6 +1171,10 @@ exports.getMyLeaveRequests = async (req, res) => {
          TO_CHAR(to_date, 'YYYY-MM-DD') AS to_date,
          reason,
          status,
+         COALESCE(leave_type, 'REGULAR') AS leave_type,
+         COALESCE(leave_days, 1) AS leave_days,
+         permission_from,
+         permission_to,
          applied_at
        FROM leave_requests
        WHERE user_id = $1
@@ -1089,6 +1186,38 @@ exports.getMyLeaveRequests = async (req, res) => {
   } catch (err) {
     console.error("My leave requests error:", err.message, err.stack);
     res.status(500).json({ message: "Failed to fetch leave requests", error: err.message });
+  }
+};
+
+/* ================= CANCEL PENDING LEAVE (F7) ================= */
+exports.cancelLeave = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const leaveId = Number(req.params.id);
+    if (!leaveId) return res.status(400).json({ message: "Invalid leave ID" });
+
+    const check = await pool.query(
+      "SELECT id, status FROM leave_requests WHERE id = $1 AND user_id = $2 LIMIT 1",
+      [leaveId, userId]
+    );
+
+    if (check.rows.length === 0) {
+      return res.status(404).json({ message: "Leave request not found" });
+    }
+
+    if (check.rows[0].status !== "PENDING") {
+      return res.status(400).json({
+        message: check.rows[0].status === "APPROVED"
+          ? "Approved leave cannot be cancelled."
+          : "Only pending leave requests can be cancelled."
+      });
+    }
+
+    await pool.query("DELETE FROM leave_requests WHERE id = $1 AND user_id = $2", [leaveId, userId]);
+    res.json({ message: "Leave request cancelled." });
+  } catch (err) {
+    console.error("Cancel leave error:", err);
+    res.status(500).json({ message: "Server error" });
   }
 };
 

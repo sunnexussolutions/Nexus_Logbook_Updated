@@ -1,0 +1,49 @@
+/* ============================================================
+   SUN Nexus — Shared Design System Tokens
+   Base theme: Clean Editorial Light (Concept A)
+   ============================================================ */
+
+:root {
+  /* Brand & Accent */
+  --nx-primary: #4f46e5;
+  --nx-primary-hover: #4338ca;
+  --nx-primary-active: #3730a3;
+  --nx-primary-soft: #eef2ff;
+  --nx-primary-ring: rgba(79, 70, 229, 0.16);
+
+  /* Semantic */
+  --nx-success: #059669;
+  --nx-success-soft: #ecfdf5;
+  --nx-warning: #d97706;
+  --nx-warning-soft: #fffbeb;
+  --nx-danger: #dc2626;
+  --nx-danger-soft: #fef2f2;
+  --nx-danger-border: #fecaca;
+
+  /* Neutrals */
+  --nx-bg: #ffffff;
+  --nx-bg-subtle: #f1f5f9;
+  --nx-bg-canvas: #f8fafc;
+  --nx-surface: #ffffff;
+  --nx-text: #0f172a;
+  --nx-text-secondary: #475569;
+  --nx-text-muted: #64748b;
+  --nx-border: #e2e8f0;
+  --nx-border-strong: #cbd5e1;
+
+  /* Typography */
+  --nx-font-display: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --nx-font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Radii */
+  --nx-radius-sm: 8px;
+  --nx-radius-md: 10px;
+  --nx-radius-lg: 14px;
+  --nx-radius-xl: 20px;
+  --nx-radius-full: 9999px;
+
+  /* Shadows */
+  --nx-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --nx-shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --nx-shadow-lg: 0 20px 50px -12px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.04);
+}

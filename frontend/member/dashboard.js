@@ -664,7 +664,6 @@ document.addEventListener("DOMContentLoaded", () => {
   loadMyProjectStats();
   loadStatus();
   loadNotifications();
-  setInterval(loadNotifications, 60000);
   loadMyLeaveBalance();
   loadMyLeaveRequests();
   loadMyWorkReports();
@@ -826,17 +825,7 @@ function refreshMemberLiveData() {
   }
 }
 
-setInterval(() => {
-  if (document.visibilityState === "visible") {
-    refreshMemberLiveData();
-  }
-}, MEMBER_LIVE_REFRESH_MS);
-
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") {
-    refreshMemberLiveData();
-  }
-});
+// Auto-refresh disabled — data refreshes only when clicking the Refresh button
 
 /* ================= WEEK RANGE HELPER ================= */
 function getWeekRange() {
@@ -961,10 +950,12 @@ async function loadMyWeeklyReports() {
       };
       return `
         <tr>
-          <td class="text-nowrap">${ws} – ${we}</td>
-          <td title="${(r.skills_learned || '').replace(/"/g, '&quot;')}">${truncate(r.skills_learned)}</td>
-          <td title="${(r.project_update || '').replace(/"/g, '&quot;')}">${truncate(r.project_update)}</td>
-          <td title="${(r.work_done || '').replace(/"/g, '&quot;')}">${truncate(r.work_done)}</td>
+          <td class="ps-4" style="white-space:nowrap;">
+            <span class="nx-week-chip"><i class="bi bi-calendar-week text-primary"></i>${ws} – ${we}</span>
+          </td>
+          <td title="${(r.skills_learned || '').replace(/"/g, '&quot;')}"><span class="nx-skill-note">${truncate(r.skills_learned)}</span></td>
+          <td title="${(r.project_update || '').replace(/"/g, '&quot;')}"><div class="small fw-medium text-dark" style="line-height:1.45;">${truncate(r.project_update)}</div></td>
+          <td class="pe-4 text-muted small" style="line-height:1.45;" title="${(r.work_done || '').replace(/"/g, '&quot;')}">${truncate(r.work_done)}</td>
         </tr>`;
     }).join("");
 
@@ -1009,9 +1000,13 @@ async function loadMyWorkReports() {
       const workText = r.work_done.length > 120 ? r.work_done.slice(0, 120) + "…" : r.work_done;
       return `
         <tr>
-          <td class="text-nowrap">${dateStr}</td>
-          <td class="text-muted">${r.title || "—"}</td>
-          <td title="${r.work_done.replace(/"/g, '&quot;')}">${workText}</td>
+          <td class="ps-4" style="white-space:nowrap;">
+            <div class="fw-bold text-dark" style="font-size:0.84rem;">${dateStr}</div>
+          </td>
+          <td>
+            <span class="nx-report-pill"><i class="bi bi-file-earmark-text"></i>${r.title || "Daily Report"}</span>
+          </td>
+          <td class="pe-4 text-secondary small" style="line-height:1.45;" title="${r.work_done.replace(/"/g, '&quot;')}">${workText}</td>
         </tr>`;
     }).join("");
 
@@ -1089,16 +1084,16 @@ async function loadMyLeaveRequests() {
       });
 
       let statusBadge = "";
-      if (l.status === 'PENDING') statusBadge = '<span class="badge bg-warning text-dark">PENDING</span>';
-      else if (l.status === 'APPROVED') statusBadge = '<span class="badge bg-success">APPROVED</span>';
-      else statusBadge = '<span class="badge bg-danger">REJECTED</span>';
+      if (l.status === 'PENDING') statusBadge = '<span class="badge-sys badge-warning">Pending</span>';
+      else if (l.status === 'APPROVED') statusBadge = '<span class="badge-sys badge-success">Approved</span>';
+      else statusBadge = '<span class="badge-sys badge-danger">Rejected</span>';
 
       return `
         <tr>
-          <td class="text-nowrap">${appliedOn}</td>
-          <td class="text-nowrap">${fromD}</td>
-          <td class="text-nowrap">${toD}</td>
-          <td>${l.reason}</td>
+          <td class="text-nowrap fw-semibold text-dark">${appliedOn}</td>
+          <td class="text-nowrap text-muted small">${fromD}</td>
+          <td class="text-nowrap text-muted small">${toD}</td>
+          <td class="small text-secondary">${l.reason}</td>
           <td>${statusBadge}</td>
         </tr>`;
     }).join("");
@@ -1111,14 +1106,14 @@ async function loadMyLeaveRequests() {
 
 /* ================= ATTENDANCE HISTORY ================= */
 const STATUS_STYLE = {
-  PRESENT: { bg: "#dcfce7", color: "#15803d", label: "Present" },
-  CHECKED_IN: { bg: "#dbeafe", color: "#1d4ed8", label: "Checked In" },
-  ABSENT: { bg: "#fee2e2", color: "#dc2626", label: "Absent" },
-  LATE: { bg: "#fef9c3", color: "#a16207", label: "Late" },
-  ON_LEAVE: { bg: "#ede9fe", color: "#7c3aed", label: "On Leave" },
-  HOLIDAY: { bg: "#e0f2fe", color: "#0369a1", label: "Holiday" },
-  PAUSED: { bg: "#ffedd5", color: "#c2410c", label: "Paused" },
-  MISSED_CHECKOUT: { bg: "#fecaca", color: "#991b1b", label: "Missed Checkout ⚠️" },
+  PRESENT: { bg: "#ecfdf5", color: "#059669", border: "#a7f3d0", dot: "#10b981", label: "Present" },
+  CHECKED_IN: { bg: "#eff6ff", color: "#1d4ed8", border: "#bfdbfe", dot: "#3b82f6", label: "Checked In" },
+  ABSENT: { bg: "#fef2f2", color: "#dc2626", border: "#fecaca", dot: "#ef4444", label: "Absent" },
+  LATE: { bg: "#fffbeb", color: "#b45309", border: "#fde68a", dot: "#f59e0b", label: "Late" },
+  ON_LEAVE: { bg: "#f5f3ff", color: "#6d28d9", border: "#ddd6fe", dot: "#8b5cf6", label: "On Leave" },
+  HOLIDAY: { bg: "#f0f9ff", color: "#0369a1", border: "#bae6fd", dot: "#0ea5e9", label: "Holiday" },
+  PAUSED: { bg: "#fff7ed", color: "#c2410c", border: "#fed7aa", dot: "#f97316", label: "Paused" },
+  MISSED_CHECKOUT: { bg: "#fef2f2", color: "#991b1b", border: "#fca5a5", icon: "bi-exclamation-triangle-fill", label: "Missed Checkout" },
 };
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -1213,17 +1208,16 @@ async function loadMyAttendanceHistory() {
 
     // Summary bar
     summaryBar.innerHTML = [
-      `<span>✅ Present: <strong>${counts.PRESENT}</strong></span>`,
-      `<span>🔵 Checked-In: <strong>${counts.CHECKED_IN}</strong></span>`,
-      `<span>❌ Absent: <strong>${counts.ABSENT}</strong></span>`,
-      `<span>⏰ Late: <strong>${counts.LATE}</strong></span>`,
-      `<span>🟣 On Leave: <strong>${counts.ON_LEAVE}</strong></span>`,
-      `<span>🏖️ Holiday: <strong>${counts.HOLIDAY}</strong></span>`,
-      totalEarly > 0 ? `<span>⚠️ Early: <strong style="color:#dc2626;">${totalEarly} min</strong></span>` : "",
-      totalOT > 0 ? `<span>💪 OT: <strong style="color:#15803d;">${totalOT} min</strong></span>` : "",
-    ].filter(Boolean).join(`<span class='mx-1'>·</span>`);
-
-    summaryBar.innerHTML += `<span class='mx-1'>·</span><span>Paused: <strong>${counts.PAUSED}</strong></span>`;
+      `<span class="nx-sum-chip"><span class="nx-sum-dot" style="background:#10b981;"></span>Present: <strong class="text-dark">${counts.PRESENT}</strong></span>`,
+      `<span class="nx-sum-chip"><span class="nx-sum-dot" style="background:#3b82f6;"></span>Checked-In: <strong class="text-dark">${counts.CHECKED_IN}</strong></span>`,
+      `<span class="nx-sum-chip"><span class="nx-sum-dot" style="background:#ef4444;"></span>Absent: <strong class="text-dark">${counts.ABSENT}</strong></span>`,
+      `<span class="nx-sum-chip"><span class="nx-sum-dot" style="background:#f59e0b;"></span>Late: <strong class="text-dark">${counts.LATE}</strong></span>`,
+      `<span class="nx-sum-chip"><span class="nx-sum-dot" style="background:#8b5cf6;"></span>On Leave: <strong class="text-dark">${counts.ON_LEAVE}</strong></span>`,
+      `<span class="nx-sum-chip"><span class="nx-sum-dot" style="background:#64748b;"></span>Holiday: <strong class="text-dark">${counts.HOLIDAY}</strong></span>`,
+      `<span class="nx-sum-chip"><span class="nx-sum-dot" style="background:#f97316;"></span>Paused: <strong class="text-dark">${counts.PAUSED}</strong></span>`,
+      totalEarly > 0 ? `<span class="nx-sum-chip"><span class="nx-sum-dot" style="background:#dc2626;"></span>Early: <strong style="color:#dc2626;">${totalEarly} min</strong></span>` : "",
+      totalOT > 0 ? `<span class="nx-sum-chip"><span class="nx-sum-dot" style="background:#059669;"></span>OT: <strong style="color:#059669;">${totalOT} min</strong></span>` : "",
+    ].filter(Boolean).join("");
 
     // Load and show attendance percentage (only when viewing current month)
     const currentMonth = new Date().toISOString().slice(0, 7);
@@ -1270,67 +1264,57 @@ async function loadMyAttendancePercentage() {
         </div>`;
     }
 
-    if (monthRes.ok) {
-      const data = await monthRes.json();
-      const pct = data.percentage;
-      const from = new Date(data.from).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'UTC' });
-      const to = new Date(data.to).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'UTC' });
-      const isGood = pct >= 75;
-      const isOk = pct >= 50 && pct < 75;
-      const color = isGood ? '#10b981' : isOk ? '#f59e0b' : '#ef4444';
-      const bgGrade = isGood ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05))' : isOk ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05))' : 'linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05))';
-      
-      html += `
-        <div class="d-flex align-items-center mb-3 p-4 rounded-4 shadow-sm border border-white" style="background: ${bgGrade}; backdrop-filter: blur(10px);">
-          <div class="d-flex flex-column align-items-center justify-content-center me-4 pe-4 border-end border-opacity-25" style="border-color: ${color} !important;">
-            <div class="fw-black" style="font-size: 2.8rem; line-height: 1; color: ${color};">${pct}%</div>
-            <div class="small fw-bold mt-1 text-uppercase" style="letter-spacing: 1px; color: ${color}; opacity: 0.8;">Health</div>
-          </div>
-          <div>
-            <div class="fw-extrabold text-dark mb-1" style="font-size: 1.1rem;">Monthly Cycle (10th – Today)</div>
-            <div class="d-flex align-items-center gap-3 mt-2">
-              <div class="small fw-semibold text-muted bg-white px-3 py-1 rounded-pill shadow-sm"><i class="bi bi-person-check-fill text-success me-1"></i> ${data.present_days} Active</div>
-              <div class="small fw-semibold text-muted bg-white px-3 py-1 rounded-pill shadow-sm"><i class="bi bi-calendar-event me-1"></i> ${data.effective_working_days} Required</div>
+    const renderMetricCard = (title, pct, present, total, fromStr, toStr, mode) => {
+      const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+      let accent = '#10b981', soft = '#ecfdf5', status = 'Healthy';
+      if (mode === 'overall' && clamped >= 75) {
+        accent = '#4f46e5'; soft = '#eef2ff'; status = 'On Track';
+      } else if (clamped < 50) {
+        accent = '#ef4444'; soft = '#fef2f2'; status = 'Critical';
+      } else if (clamped < 75) {
+        accent = '#f59e0b'; soft = '#fffbeb'; status = 'Needs Focus';
+      }
+      return `
+        <div class="nx-att-kpi-card" style="--att-accent:${accent}; --att-soft:${soft};">
+          <div class="nx-att-kpi-top">
+            <div>
+              <div class="nx-att-kpi-title">${title}</div>
+              <div class="nx-att-kpi-value">${clamped}%</div>
             </div>
-            <div class="small fw-medium mt-2" style="color:#64748b; font-size: 0.75rem;"><i class="bi bi-clock-history me-1"></i> Range: ${from} – ${to}</div>
+            <span class="nx-att-kpi-pill">${status}</span>
+          </div>
+          <div class="nx-att-kpi-track">
+            <div class="nx-att-kpi-fill" style="width:${clamped}%;"></div>
+          </div>
+          <div class="nx-att-kpi-meta">
+            <span><strong>${present}</strong> / ${total} working days</span>
+            <span>${fromStr} – ${toStr}</span>
           </div>
         </div>`;
+    };
+
+    let kpiCards = '';
+
+    if (monthRes.ok) {
+      const data = await monthRes.json();
+      const from = new Date(data.from).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'UTC' });
+      const to = new Date(data.to).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'UTC' });
+      kpiCards += renderMetricCard('Monthly Cycle (10th – Today)', data.percentage, data.present_days, data.effective_working_days, from, to, 'month');
     }
 
     if (overallRes.ok) {
       const ov = await overallRes.json();
-      const opct = ov.percentage;
       const ofrom = new Date(ov.from).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'UTC' });
       const oto = new Date(ov.to).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'UTC' });
-      const oisGood = opct >= 75;
-      const oisOk = opct >= 50 && opct < 75;
-      const ocolor = oisGood ? '#3b82f6' : oisOk ? '#f59e0b' : '#ef4444';
-      const obgGrade = oisGood ? 'linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.05))' : oisOk ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05))' : 'linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05))';
-      
-      html += `
-        <div class="d-flex align-items-center p-4 rounded-4 shadow-sm border border-white" style="background: ${obgGrade}; backdrop-filter: blur(10px);">
-          <div class="d-flex flex-column align-items-center justify-content-center me-4 pe-4 border-end border-opacity-25" style="border-color: ${ocolor} !important;">
-            <div class="fw-black" style="font-size: 2.8rem; line-height: 1; color: ${ocolor};">${opct}%</div>
-            <div class="small fw-bold mt-1 text-uppercase" style="letter-spacing: 1px; color: ${ocolor}; opacity: 0.8;">Lifetime</div>
-          </div>
-          <div>
-            <div class="fw-extrabold text-dark mb-1" style="font-size: 1.1rem;">Overall Telemetry (10 Jul – Today)</div>
-            <div class="d-flex align-items-center gap-3 mt-2">
-              <div class="small fw-semibold text-muted bg-white px-3 py-1 rounded-pill shadow-sm"><i class="bi bi-person-check-fill text-success me-1"></i> ${ov.present_days} Active</div>
-              <div class="small fw-semibold text-muted bg-white px-3 py-1 rounded-pill shadow-sm"><i class="bi bi-calendar-event me-1"></i> ${ov.effective_working_days} Required</div>
-            </div>
-            <div class="small fw-medium mt-2" style="color:#64748b; font-size: 0.75rem;"><i class="bi bi-clock-history me-1"></i> Range: ${ofrom} – ${oto}</div>
-          </div>
-        </div>`;
+      kpiCards += renderMetricCard('Overall Attendance (10 Jul – Today)', ov.percentage, ov.present_days, ov.effective_working_days, ofrom, oto, 'overall');
     }
 
-    // Wrap the html in a grid layout to make them side-by-side if screen wide enough
-    if (html !== '') {
-      html = `<div class="d-flex flex-column gap-1">${html}</div>`;
+    if (kpiCards) {
+      html += `<div class="nx-att-kpi-grid">${kpiCards}</div>`;
     }
 
     container.innerHTML = html;
-    container.style.display = 'block';
+    container.style.display = html ? 'block' : 'none';
   } catch (err) {
     console.error('Attendance percentage error:', err);
   }
@@ -1365,18 +1349,54 @@ async function loadNotifications() {
 
     // Render list
     if (notifs.length === 0) {
-      list.innerHTML = `<div class="notif-empty">No notifications yet</div>`;
+      list.innerHTML = `<div class="notif-empty"><i class="bi bi-bell-slash fs-4 opacity-50"></i><span>No notifications yet</span></div>`;
       return;
     }
 
-    list.innerHTML = notifs.map(n => `
-      <div class="notif-item ${n.is_read ? "" : "unread"}"
-           data-id="${n.id}"
-           onclick="markOneRead(event, ${n.id}, this)">
-        <div>${n.message}</div>
-        <div class="notif-time">${new Date(n.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</div>
-      </div>
-    `).join("");
+    const categorizeNotif = (raw) => {
+      const cleaned = String(raw || "")
+        .replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F\s]+/u, "")
+        .replace(/\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+([A-Z][a-z]{2})\s+(\d{1,2})\s+(\d{4})\s+\d{2}:\d{2}:\d{2}\s+GMT[+-]\d{4}\s*\([^)]*\)/g, "$2 $1 $3")
+        .trim();
+      const lower = cleaned.toLowerCase();
+
+      if (lower.includes("forgot") || lower.includes("missed") || lower.includes("early")) {
+        return { cls: "notif-icon--amber", icon: "bi-exclamation-triangle-fill", text: cleaned };
+      }
+      if (lower.includes("announcement") || lower.includes("holiday")) {
+        return { cls: "notif-icon--indigo", icon: "bi-megaphone-fill", text: cleaned };
+      }
+      if (lower.includes("overtime")) {
+        return { cls: "notif-icon--green", icon: "bi-clock-history", text: cleaned };
+      }
+      if (lower.includes("rejected")) {
+        return { cls: "notif-icon--rose", icon: "bi-x-circle-fill", text: cleaned };
+      }
+      if (lower.includes("approved")) {
+        return { cls: "notif-icon--green", icon: "bi-check-circle-fill", text: cleaned };
+      }
+      if (lower.includes("reminder")) {
+        return { cls: "notif-icon--blue", icon: "bi-bell-fill", text: cleaned };
+      }
+      return { cls: "notif-icon--slate", icon: "bi-info-circle-fill", text: cleaned || String(raw || "") };
+    };
+
+    list.innerHTML = notifs.map(n => {
+      const meta = categorizeNotif(n.message);
+      const timeStr = new Date(n.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+      return `
+        <div class="notif-item ${n.is_read ? "" : "unread"}"
+             data-id="${n.id}"
+             onclick="markOneRead(event, ${n.id}, this)">
+          <span class="notif-icon ${meta.cls}" aria-hidden="true"><i class="bi ${meta.icon}"></i></span>
+          <div class="notif-body">
+            <div class="notif-msg">${meta.text}</div>
+            <div class="notif-time"><i class="bi bi-clock"></i>${timeStr}</div>
+          </div>
+          <span class="notif-unread-dot" aria-hidden="true"></span>
+        </div>
+      `;
+    }).join("");
 
   } catch (err) {
     console.error("Load notifications error:", err);

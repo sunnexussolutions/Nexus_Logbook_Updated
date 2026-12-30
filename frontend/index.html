@@ -3,421 +3,1636 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Welcome | SUN Nexus</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In | SUN Nexus</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
-    rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css" />
 
   <style>
-    :root {
-      /* Modern Color Palette */
-      --primary: #6366f1;
-      /* Indigo */
-      --primary-dark: #4f46e5;
-      --primary-light: #e0e7ff;
-      --accent: #f59e0b;
-      /* Amber */
-
-      --text-dark: #0f172a;
-      --text-muted: #64748b;
-      --bg-light: #f8fafc;
-      --surface: #ffffff;
-      --border: #e2e8f0;
-
-      --font-display: 'Outfit', sans-serif;
-      --font-body: 'Inter', sans-serif;
-    }
-
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
 
+    html,
     body {
-      font-family: var(--font-body);
-      background-color: var(--bg-light);
-      color: var(--text-dark);
-      min-height: 100vh;
-      display: flex;
+      height: 100%;
     }
 
-    /* --- LAYOUT --- */
-    .split-container {
-      display: flex;
+    body {
+      font-family: var(--nx-font-body);
+      background-color: var(--nx-bg);
+      color: var(--nx-text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* ===== LAYOUT ===== */
+    .auth-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      min-height: 100vh;
       width: 100%;
-      min-height: 100vh;
     }
 
-    /* --- LEFT: VISUAL/BRANDING --- */
-    .hero-section {
-      flex: 1.2;
-      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-      position: relative;
-      overflow: hidden;
+    /* ===== LEFT PANEL: SIGN IN ===== */
+    .auth-panel {
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      padding: 4rem;
-      color: white;
+      justify-content: space-between;
+      padding: 2.25rem 3rem;
+      background: #ffffff;
     }
 
-    /* Decorative Background Elements */
-    .hero-section::before {
-      content: '';
-      position: absolute;
-      top: -10%;
-      left: -10%;
-      width: 50vw;
-      height: 50vw;
-      background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
-      border-radius: 50%;
-      z-index: 1;
-    }
-
-    .hero-section::after {
-      content: '';
-      position: absolute;
-      bottom: -20%;
-      right: -10%;
-      width: 60vw;
-      height: 60vw;
-      background: radial-gradient(circle, rgba(245, 158, 11, 0.1) 0%, transparent 70%);
-      border-radius: 50%;
-      z-index: 1;
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 2;
-      max-width: 560px;
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: var(--nx-text);
+      width: fit-content;
     }
 
     .brand-logo {
-      width: 180px;
-      margin-bottom: 2rem;
-      border-radius: 8px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-      transition: transform 0.3s ease;
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
     }
 
-    .brand-logo:hover {
-      transform: translateY(-2px);
+    .brand-wordmark {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.12;
     }
 
-    .hero-title {
-      font-family: var(--font-display);
-      font-size: 4rem;
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-      margin-bottom: 1.5rem;
-      background: linear-gradient(to right, #ffffff, #a5b4fc);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hero-subtitle {
+    .brand-name {
+      font-family: var(--nx-font-display);
       font-size: 1.25rem;
-      line-height: 1.6;
-      color: #94a3b8;
-      font-weight: 400;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0f172a;
     }
 
-    /* --- RIGHT: FORM SECTION --- */
-    .form-section {
-      flex: 1;
-      background-color: var(--surface);
+    .brand-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .auth-main {
+      width: 100%;
+      max-width: 388px;
+      margin: 0 auto;
+      padding: 1.5rem 0;
+      animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .auth-heading {
+      font-family: var(--nx-font-display);
+      font-size: 2.05rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: #0f172a;
+      margin-bottom: 0.5rem;
+    }
+
+    .auth-subtitle {
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: #64748b;
+      margin-bottom: 1.9rem;
+    }
+
+    .form-field {
+      margin-bottom: 1.15rem;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 0.42rem;
+    }
+
+    .input-wrap {
+      position: relative;
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 2rem;
-      position: relative;
     }
 
-    .form-wrapper {
+    .field-input {
       width: 100%;
-      max-width: 420px;
-    }
-
-    .form-header {
-      margin-bottom: 2.5rem;
-    }
-
-    .form-header h2 {
-      font-family: var(--font-display);
-      font-size: 2rem;
-      font-weight: 700;
-      color: var(--text-dark);
-      margin-bottom: 0.5rem;
-    }
-
-    .form-header p {
-      color: var(--text-muted);
-      font-size: 1rem;
-    }
-
-    .form-group {
-      margin-bottom: 1.5rem;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--text-dark);
-      margin-bottom: 0.5rem;
-    }
-
-    .form-control {
-      width: 100%;
-      padding: 0.875rem 1rem;
-      font-size: 1rem;
-      font-family: var(--font-body);
-      color: var(--text-dark);
-      background-color: var(--bg-light);
-      border: 1px solid var(--border);
+      height: 46px;
+      padding: 0 2.75rem 0 0.95rem;
+      font-family: var(--nx-font-body);
+      font-size: 0.94rem;
+      color: #0f172a;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
-      transition: all 0.2s ease;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
     }
 
-    .form-control::placeholder {
+    .field-input::placeholder {
       color: #94a3b8;
     }
 
-    .form-control:focus {
-      outline: none;
-      border-color: var(--primary);
-      background-color: var(--surface);
-      box-shadow: 0 0 0 4px var(--primary-light);
+    .field-input:hover {
+      border-color: #94a3b8;
+      background: #ffffff;
     }
 
-    .btn-login {
-      width: 100%;
-      padding: 0.875rem;
-      background-color: var(--primary);
-      color: white;
-      font-family: var(--font-display);
-      font-size: 1.125rem;
-      font-weight: 600;
+    .field-input:focus {
+      background: #ffffff;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
+    }
+
+    .input-icon-static {
+      position: absolute;
+      right: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    .input-icon-static svg,
+    .password-toggle svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 0.42rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
       border: none;
-      border-radius: 10px;
+      background: transparent;
+      color: #64748b;
+      border-radius: 8px;
       cursor: pointer;
-      margin-top: 1rem;
-      transition: all 0.2s ease;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .password-toggle:hover {
+      color: #0f172a;
+      background: #eef2ff;
+    }
+
+    .password-toggle:focus-visible {
+      outline: 2px solid #4f46e5;
+      outline-offset: 1px;
+    }
+
+    .error-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 0.55rem;
+      margin-bottom: 1.1rem;
+      padding: 0.72rem 0.88rem;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      font-size: 0.85rem;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .error-banner.is-visible {
       display: flex;
+      animation: shake 0.28s ease;
+    }
+
+    .error-banner svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .success-banner {
+      display: none;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 1rem;
+      padding: 0.82rem 1rem;
+      border-radius: 12px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #047857;
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.4;
+      box-shadow: 0 8px 20px -10px rgba(5, 150, 105, 0.35);
+    }
+
+    .success-banner.is-visible {
+      display: flex;
+      animation: fadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .success-banner svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      color: #059669;
+    }
+
+    .btn-submit {
+      width: 100%;
+      height: 46px;
+      margin-top: 0.4rem;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+      color: #ffffff;
+      font-family: var(--nx-font-body);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.28), 0 12px 24px -8px rgba(79, 70, 229, 0.55);
+      transition: transform 0.14s ease, box-shadow 0.16s ease, opacity 0.16s ease, filter 0.16s ease;
     }
 
-    .btn-login:hover {
-      background-color: var(--primary-dark);
+    .btn-submit:hover:not(:disabled) {
+      filter: brightness(1.04);
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3), 0 16px 28px -8px rgba(79, 70, 229, 0.6);
     }
 
-    .btn-login:active {
+    .btn-submit:active:not(:disabled) {
       transform: translateY(0);
     }
 
-    #error {
-      min-height: 24px;
-      font-size: 0.875rem;
-      border-radius: 6px;
-      padding: 0.5rem;
+    .btn-submit:focus-visible {
+      outline: 2px solid #4f46e5;
+      outline-offset: 2px;
     }
 
-    /* Floating badges for tech vibe */
-    .tech-badge {
+    .btn-submit:disabled {
+      cursor: not-allowed;
+      opacity: 0.78;
+    }
+
+    .btn-arrow {
+      width: 17px;
+      height: 17px;
+      transition: transform 0.16s ease;
+    }
+
+    .btn-submit:hover:not(:disabled) .btn-arrow {
+      transform: translateX(3px);
+    }
+
+    .btn-spinner {
+      display: none;
+      width: 17px;
+      height: 17px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    .btn-submit.is-loading .btn-spinner {
+      display: inline-block;
+    }
+
+    .btn-submit.is-loading .btn-arrow {
+      display: none;
+    }
+
+    .auth-help {
+      margin-top: 1.35rem;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #64748b;
+      text-align: center;
+    }
+
+    .auth-help-link {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      font-weight: 600;
+      color: #4f46e5;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .auth-help-link:hover {
+      color: #3730a3;
+      text-decoration: underline;
+    }
+
+    .auth-footer {
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    /* ===== RIGHT PANEL: LAVENDER STACKED MODULE SHOWCASE ===== */
+    .showcase-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2.5rem;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(167, 139, 250, 0.22), transparent 46%),
+        radial-gradient(circle at 82% 84%, rgba(129, 140, 248, 0.2), transparent 48%),
+        linear-gradient(145deg, #f3f1fc 0%, #ece9fa 52%, #e6e3f8 100%);
+      border-left: 1px solid rgba(129, 140, 248, 0.16);
+      overflow: hidden;
+    }
+
+    /* Delicate orbital curves behind cards */
+    .orbital-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .showcase-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ===== STACKED CARD DECK ===== */
+    .card-deck {
+      position: relative;
+      width: 100%;
+      height: 318px;
+      margin-bottom: 1.5rem;
+    }
+
+    .deck-card {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 256px;
+      background:
+        radial-gradient(circle at 96% 8%, rgba(79, 70, 229, 0.08), transparent 44%),
+        #ffffff;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 22px;
+      padding: 1.3rem 1.45rem 1.25rem;
+      overflow: hidden;
+      box-shadow:
+        0 20px 44px -18px rgba(49, 46, 129, 0.2),
+        0 4px 12px rgba(15, 23, 42, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transform-origin: center top;
+      transition:
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.42s ease,
+        background-color 0.32s ease,
+        box-shadow 0.36s ease,
+        border-color 0.32s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .deck-card[data-index="1"] {
+      background:
+        radial-gradient(circle at 96% 8%, rgba(16, 185, 129, 0.09), transparent 44%),
+        #ffffff;
+    }
+
+    .deck-card[data-index="2"] {
+      background:
+        radial-gradient(circle at 96% 8%, rgba(124, 58, 237, 0.09), transparent 44%),
+        #ffffff;
+    }
+
+    .deck-card[data-index="3"] {
+      background:
+        radial-gradient(circle at 96% 8%, rgba(2, 132, 199, 0.09), transparent 44%),
+        #ffffff;
+    }
+
+    .deck-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: linear-gradient(90deg, #4f46e5 0%, #818cf8 100%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .deck-card[data-pos="0"]::before {
+      opacity: 1;
+    }
+
+    .deck-card[data-index="1"]::before {
+      background: linear-gradient(90deg, #059669 0%, #34d399 100%);
+    }
+
+    .deck-card[data-index="2"]::before {
+      background: linear-gradient(90deg, #7c3aed 0%, #a78bfa 100%);
+    }
+
+    .deck-card[data-index="3"]::before {
+      background: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%);
+    }
+
+    .deck-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .deck-icon-tile {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.5rem 1rem;
-      background-color: rgba(255, 255, 255, 0.12);
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 30px;
-      font-size: 0.875rem;
-      font-weight: 500;
-      margin-right: 0.75rem;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #eef2ff;
+      color: #4f46e5;
+      border: 1px solid #e0e7ff;
+    }
+
+    .deck-icon-tile svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .deck-icon-tile--green {
+      background: #ecfdf5;
+      color: #059669;
+      border-color: #a7f3d0;
+    }
+
+    .deck-icon-tile--violet {
+      background: #f5f3ff;
+      color: #7c3aed;
+      border-color: #ddd6fe;
+    }
+
+    .deck-icon-tile--sky {
+      background: #f0f9ff;
+      color: #0284c7;
+      border-color: #bae6fd;
+    }
+
+    .deck-title-row .deck-title {
+      margin-bottom: 0;
+    }
+
+    .deck-pill-dot.is-violet { background: #7c3aed; }
+    .deck-pill-dot.is-sky { background: #0284c7; }
+
+    /* Position slots: 0 = front active, 1..3 = stacked upward peeking */
+    .deck-card[data-pos="0"] {
+      z-index: 4;
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      background: #ffffff;
+      border-color: rgba(129, 140, 248, 0.28);
+      box-shadow:
+        0 28px 54px -20px rgba(49, 46, 129, 0.24),
+        0 6px 16px rgba(15, 23, 42, 0.05);
+      cursor: default;
+    }
+
+    .deck-card[data-pos="1"] {
+      z-index: 3;
+      transform: translateY(-40px) scale(0.955);
+      opacity: 0.96;
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .deck-card[data-pos="2"] {
+      z-index: 2;
+      transform: translateY(-76px) scale(0.91);
+      opacity: 0.88;
+      background: rgba(250, 249, 255, 0.88);
+    }
+
+    .deck-card[data-pos="3"] {
+      z-index: 1;
+      transform: translateY(-108px) scale(0.865);
+      opacity: 0.72;
+      background: rgba(246, 245, 253, 0.82);
+    }
+
+    .deck-card:not([data-pos="0"]):hover {
+      border-color: rgba(79, 70, 229, 0.35);
+      background: #ffffff;
+    }
+
+    .deck-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .deck-kicker {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .deck-card[data-pos="0"] .deck-kicker {
+      color: #4f46e5;
+    }
+
+    .deck-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.24rem 0.62rem;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #334155;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .deck-pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16);
+      animation: dotPulse 2.4s ease-in-out infinite;
+    }
+
+    .deck-pill-dot.is-green {
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    .deck-pill-dot.is-amber {
+      background: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+    }
+
+    .deck-pill-dot.is-violet {
+      background: #7c3aed;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.16);
+    }
+
+    .deck-pill-dot.is-sky {
+      background: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.18); opacity: 0.78; }
+    }
+
+    .deck-card-body {
+      transition: opacity 0.25s ease;
+    }
+
+    .deck-card:not([data-pos="0"]) .deck-card-body {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .deck-title {
+      font-family: var(--nx-font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0f172a;
       margin-bottom: 0.75rem;
     }
 
-    .badges-container {
-      margin-top: 3rem;
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.9rem;
     }
 
-    /* Animations */
-    .fade-in {
-      animation: fadeIn 0.8s ease-out forwards;
+    .soft-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.22rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .soft-badge--amber {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    .soft-badge--green {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .soft-badge--indigo {
+      background: #eef2ff;
+      color: #4338ca;
+    }
+
+    .soft-badge--slate {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .metric-bar-group + .metric-bar-group {
+      margin-top: 0.65rem;
+    }
+
+    .metric-bar-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 0.28rem;
+    }
+
+    .metric-bar-name {
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .metric-bar-val {
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4f46e5 0%, #6366f1 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+    }
+
+    .deck-card[data-pos="0"] .progress-fill {
+      transform: scaleX(1);
+    }
+
+    .mini-stat {
+      padding: 0.72rem 0.85rem;
+      border-radius: 13px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px -4px rgba(15, 23, 42, 0.08);
+    }
+
+    .mini-stat-value {
+      font-family: var(--nx-font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+
+    .deck-footer-chip {
+      margin-top: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.44rem;
+      padding: 0.32rem 0.76rem;
+      border-radius: 999px;
+      background: rgba(241, 245, 249, 0.88);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      color: #475569;
+      font-size: 0.74rem;
+      font-weight: 500;
+      width: fit-content;
+    }
+
+    .progress-fill--green {
+      background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+    }
+
+    .deck-footer-chip {
+      margin-top: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.3rem 0.72rem;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 0.75rem;
+      font-weight: 500;
+      width: fit-content;
+    }
+
+    .deck-footer-chip svg {
+      width: 14px;
+      height: 14px;
+      color: #64748b;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.25rem;
+    }
+
+    .mini-stat {
+      padding: 0.68rem 0.8rem;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    .mini-stat-label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: #64748b;
+      margin-bottom: 0.15rem;
+    }
+
+    .mini-stat-value {
+      font-family: var(--nx-font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+
+    /* ===== CAROUSEL CONTROLS (Collapsible Dropdown) ===== */
+    .controls-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #475569;
+      font-family: var(--nx-font-body);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.34rem 0.78rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .controls-toggle:hover {
+      background: rgba(255, 255, 255, 0.92);
+      color: #4f46e5;
+      border-color: rgba(79, 70, 229, 0.4);
+    }
+
+    .controls-toggle svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.22s ease;
+    }
+
+    .controls-toggle[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    .controls-collapse {
+      width: 100%;
+      overflow: hidden;
+      max-height: 0;
       opacity: 0;
+      transform: translateY(-4px);
+      transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, transform 0.22s ease, margin-top 0.22s ease;
+      pointer-events: none;
     }
 
-    .slide-up {
-      animation: slideUp 0.6s ease-out forwards;
-      opacity: 0;
-      transform: translateY(20px);
+    .controls-collapse.is-open {
+      max-height: 140px;
+      opacity: 1;
+      transform: translateY(0);
+      margin-top: 0.75rem;
+      pointer-events: auto;
     }
 
-    .delay-1 {
-      animation-delay: 0.1s;
+    .carousel-controls {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
     }
 
-    .delay-2 {
-      animation-delay: 0.2s;
+    .nav-arrows {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
     }
 
-    .delay-3 {
-      animation-delay: 0.3s;
+    .ctrl-arrow {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(255, 255, 255, 0.85);
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
     }
 
-    @keyframes fadeIn {
-      to {
-        opacity: 1;
+    .ctrl-arrow:hover {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: rgba(79, 70, 229, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .ctrl-arrow:focus-visible,
+    .ctrl-play:focus-visible,
+    .dot-btn:focus-visible {
+      outline: 2px solid #4f46e5;
+      outline-offset: 2px;
+    }
+
+    .ctrl-arrow svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .dots-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.42rem 0.72rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .dot-btn {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      border: none;
+      background: #cbd5e1;
+      padding: 0;
+      cursor: pointer;
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    }
+
+    .dot-btn.is-active {
+      width: 22px;
+      background: #4f46e5;
+    }
+
+    .ctrl-play {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-family: var(--nx-font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0.3rem 0.45rem;
+      border-radius: 8px;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .ctrl-play:hover {
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .ctrl-play svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .carousel-hint {
+      margin-top: 0.55rem;
+      font-size: 0.74rem;
+      color: #64748b;
+      text-align: center;
+    }
+
+    .showcase-caption {
+      margin-top: 1.35rem;
+      max-width: 420px;
+      text-align: center;
+      font-size: 0.87rem;
+      line-height: 1.55;
+      color: #475569;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
       }
-    }
-
-    @keyframes slideUp {
       to {
         opacity: 1;
         transform: translateY(0);
       }
     }
 
-    /* Responsive */
-    @media (max-width: 992px) {
-      .split-container {
-        flex-direction: column;
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+      .auth-shell {
+        grid-template-columns: 1fr;
+        min-height: 100svh;
       }
 
-      .hero-section {
-        flex: none;
-        padding: 3rem 2rem 2rem;
-        align-items: center;
+      .auth-panel {
+        padding: 1.75rem 1.75rem 2.25rem;
+        gap: 1.5rem;
+      }
+
+      .auth-main {
+        max-width: 440px;
+        padding: 1.25rem 0 0.75rem;
+      }
+
+      .auth-footer {
+        display: none;
+      }
+
+      .showcase-panel {
+        display: flex;
+        border-left: none;
+        border-top: 1px solid rgba(129, 140, 248, 0.2);
+        padding: 2.5rem 1.5rem 2.25rem;
+      }
+
+      .showcase-inner {
+        max-width: 460px;
+      }
+
+      .card-deck {
+        height: 310px;
+        margin-bottom: 1.25rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .auth-shell {
+        position: relative;
+      }
+
+      .auth-panel {
+        order: 2;
+        background: #ffffff;
+        border-radius: 24px 24px 0 0;
+        border-top: 1px solid rgba(129, 140, 248, 0.22);
+        margin-top: 0;
+        padding: 1.5rem 1.25rem 2rem;
+        gap: 0.85rem;
+        box-shadow: 0 -10px 30px -14px rgba(49, 46, 129, 0.14);
+      }
+
+      .brand-lockup {
+        position: absolute;
+        top: 1.15rem;
+        left: 1.15rem;
+        z-index: 20;
+        flex-direction: row;
+        text-align: left;
+        gap: 0.7rem;
+      }
+
+      .auth-footer {
+        display: block;
+        margin-top: 0.75rem;
         text-align: center;
       }
 
       .brand-logo {
-        width: 140px;
-        margin-bottom: 1.5rem;
+        width: 54px;
+        height: 54px;
+        border-radius: 13px;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
       }
 
-      .hero-title {
-        font-size: 2.25rem;
-        margin-bottom: 1rem;
+      .brand-name {
+        font-size: 1.15rem;
       }
 
-      .hero-subtitle {
-        font-size: 1.1rem;
+      .brand-sub {
+        font-size: 0.72rem;
       }
 
-      .badges-container {
+      .auth-main {
+        max-width: 100%;
+        padding: 0.5rem 0 0.5rem;
+      }
+
+      .auth-heading {
+        font-size: 1.7rem;
+      }
+
+      .auth-subtitle {
+        font-size: 0.88rem;
+        margin-bottom: 1.1rem;
+      }
+
+      /* 16px prevents iOS Safari auto-zoom on input focus */
+      .field-input {
+        height: 48px;
+        font-size: 16px;
+      }
+
+      .btn-submit {
+        height: 48px;
+        font-size: 0.96rem;
+      }
+
+      .password-toggle {
+        width: 38px;
+        height: 38px;
+      }
+
+      .showcase-panel {
+        order: 1;
+        border-top: none;
+        border-bottom: none;
+        padding: 5.5rem 1rem 2.25rem;
+      }
+
+      .card-deck {
+        height: 256px;
+        margin-bottom: 0.95rem;
+        touch-action: pan-y;
+      }
+
+      .deck-card {
+        height: 228px;
+        min-height: 0;
+        padding: 1.05rem 1.15rem 1.05rem;
+        border-radius: 20px;
+      }
+
+      .deck-icon-tile {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+      }
+
+      .deck-icon-tile svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      .deck-card[data-pos="1"] {
+        transform: translateY(-20px) scale(0.95);
+        opacity: 0.9;
+      }
+
+      .deck-card[data-pos="2"] {
+        transform: translateY(-38px) scale(0.9);
+        opacity: 0.72;
+      }
+
+      .deck-card[data-pos="3"] {
+        transform: translateY(-54px) scale(0.85);
+        opacity: 0.48;
+      }
+
+      /* Prevent peeking card header text from colliding on mobile */
+      .deck-card:not([data-pos="0"]) .deck-card-header {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .deck-card-header {
+        gap: 0.5rem;
+      }
+
+      .deck-kicker {
+        font-size: 0.65rem;
+      }
+
+      .deck-pill {
+        font-size: 0.66rem;
+        padding: 0.2rem 0.5rem;
+      }
+
+      .deck-title {
+        font-size: 1.08rem;
+        margin-bottom: 0.6rem;
+      }
+
+      .mini-grid {
+        gap: 0.45rem;
+      }
+
+      .mini-stat {
+        padding: 0.55rem 0.65rem;
+      }
+
+      .mini-stat-value {
+        font-size: 0.95rem;
+      }
+
+      .carousel-controls {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.65rem 0.9rem;
+      }
+
+      .ctrl-arrow {
+        width: 36px;
+        height: 36px;
+      }
+
+      .ctrl-play {
+        font-size: 0.76rem;
+      }
+
+      .carousel-hint {
         display: none;
       }
 
-      .form-section {
-        padding: 2rem;
+      .showcase-caption {
+        font-size: 0.8rem;
+        line-height: 1.45;
+        margin-top: 0.7rem;
+      }
+
+      .showcase-footer-mobile {
+        display: none;
       }
     }
 
-    @media (max-width: 576px) {
-      .hero-section {
-        padding: 2.5rem 1.5rem 1.5rem;
-      }
-
-      .brand-logo {
-        width: 120px;
-        margin-bottom: 1rem;
-      }
-
-      .hero-title {
-        font-size: 2rem;
-        margin-bottom: 0.5rem;
-      }
-
-      .hero-title br {
+    @media (max-width: 380px) {
+      .deck-pill {
         display: none;
-        /* Make title inline on very small screens */
       }
 
-      .hero-subtitle {
-        display: none;
-        /* Hide subtitle on very small screens to keep form high */
+      .card-deck {
+        height: 246px;
       }
 
-      .form-section {
-        padding: 1rem;
+      .auth-heading {
+        font-size: 1.52rem;
       }
+    }
 
-      .form-header h2 {
-        font-size: 1.75rem;
-      }
+    .showcase-footer-mobile {
+      display: none;
     }
   </style>
 </head>
 
 <body>
+  <div class="auth-shell">
+    <!-- Left: Clean Editorial Sign-In Panel -->
+    <main class="auth-panel">
+      <a class="brand-lockup" href="index.html" aria-label="SUN Nexus home">
+        <img
+          src="assets/sun-nexus-logo.jpeg"
+          alt="SUN Nexus logo"
+          class="brand-logo"
+        />
+        <span class="brand-wordmark">
+          <span class="brand-name">SUN Nexus</span>
+          <span class="brand-sub">Logbook</span>
+        </span>
+      </a>
 
-  <div class="split-container">
-    <!-- Branding Side -->
-    <div class="hero-section">
-      <div class="hero-content">
-        <img src="WhatsApp Image 2026-02-25 at 3.37.21 PM.jpeg" alt="SUN Nexus" class="brand-logo fade-in">
+      <section class="auth-main" aria-labelledby="login-heading">
+        <h1 id="login-heading" class="auth-heading">Sign in to your workspace</h1>
+        <p class="auth-subtitle">Attendance, projects, and daily logs in one place.</p>
 
-        <h1 class="hero-title fade-in delay-1">Innovate.<br>Build.<br>Succeed.</h1>
-        <p class="hero-subtitle fade-in delay-2">
-          Enter the SUN Nexus central hub. Access your project repositories, manage team resources, and track your
-          operational telemetry all in one place.
-        </p>
-
-        <div class="badges-container fade-in delay-3">
-          <div class="tech-badge"><i class="bi bi-code-slash text-info"></i> Software Dev</div>
-          <div class="tech-badge"><i class="bi bi-cpu text-warning"></i> AI & Hardware</div>
-          <div class="tech-badge"><i class="bi bi-rocket text-danger"></i> Innovation</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Login Form Side -->
-    <div class="form-section">
-      <div class="form-wrapper">
-        <div class="form-header slide-up">
-          <h2>Welcome Back</h2>
-          <p>Please enter your credentials to connect.</p>
-        </div>
-
-        <div class="form-group slide-up delay-1">
-          <label class="form-label" for="email">Email Address</label>
-          <input type="email" id="email" class="form-control" placeholder="name@sunnexus.com" autocomplete="email" />
-        </div>
-
-        <div class="form-group slide-up delay-2">
-          <div class="d-flex justify-content-between align-items-center mb-1">
-            <label class="form-label mb-0" for="password">Password</label>
+        <form id="loginForm" novalidate>
+          <div id="error" class="error-banner" role="alert" aria-live="polite">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span id="errorText"></span>
           </div>
-          <input type="password" id="password" class="form-control" placeholder="••••••••" />
+
+          <div class="form-field">
+            <label class="field-label" for="email">Email address</label>
+            <div class="input-wrap">
+              <input
+                type="email"
+                id="email"
+                name="email"
+                class="field-input"
+                placeholder="name@sunnexus.com"
+                autocomplete="email"
+                required
+                autofocus
+              />
+              <span class="input-icon-static" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="field-label" for="password">Password</label>
+            <div class="input-wrap">
+              <input
+                type="password"
+                id="password"
+                name="password"
+                class="field-input"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                id="togglePassword"
+                class="password-toggle"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="loginBtn" class="btn-submit">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span id="loginBtnText">Sign in</span>
+            <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+
+          <div id="successBanner" class="success-banner" role="status" aria-live="polite">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="8.5 12.5 11 15 16 9.5"></polyline>
+            </svg>
+            <span id="successText"></span>
+          </div>
+        </form>
+
+        <p class="auth-help">
+          Need access or forgot your password?
+          <button type="button" id="contactAdminBtn" class="auth-help-link">Contact your administrator.</button>
+        </p>
+      </section>
+
+      <footer class="auth-footer">
+        &copy; 2026 SUN Nexus Solution
+      </footer>
+    </main>
+
+    <!-- Right: Lavender Interactive Stacked Module Showcase -->
+    <aside class="showcase-panel" aria-label="Platform modules preview">
+      <!-- Subtle orbital rings -->
+      <svg class="orbital-art" viewBox="0 0 720 800" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <circle cx="370" cy="360" r="245" stroke="rgba(129, 140, 248, 0.24)" stroke-width="1.2" />
+        <circle cx="370" cy="360" r="330" stroke="rgba(167, 139, 250, 0.14)" stroke-width="1" />
+        <circle cx="165" cy="230" r="4.5" fill="rgba(129, 140, 248, 0.35)" />
+        <circle cx="595" cy="260" r="5" fill="rgba(167, 139, 250, 0.38)" />
+        <circle cx="240" cy="560" r="3.5" fill="rgba(99, 102, 241, 0.26)" />
+        <circle cx="540" cy="520" r="3.5" fill="rgba(129, 140, 248, 0.28)" />
+      </svg>
+
+      <div class="showcase-inner" id="moduleShowcase">
+        <div class="card-deck" id="cardDeck">
+          <!-- Card 1: Projects & Portfolio -->
+          <article class="deck-card" data-index="0" data-pos="0" aria-label="Module 1: Projects and Portfolio">
+            <div class="deck-card-header">
+              <span class="deck-kicker">01 / 04 &middot; Projects &amp; Portfolio</span>
+              <span class="deck-pill">
+                <span class="deck-pill-dot"></span>
+                29 Active
+              </span>
+            </div>
+            <div class="deck-card-body">
+              <div class="deck-title-row">
+                <span class="deck-icon-tile" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
+                </span>
+                <h2 class="deck-title">Project Roadmap Portfolio</h2>
+              </div>
+              <div class="badge-row">
+                <span class="soft-badge soft-badge--amber">8 Ongoing</span>
+                <span class="soft-badge soft-badge--green">21 Completed</span>
+              </div>
+              <div class="metric-bar-group">
+                <div class="metric-bar-label">
+                  <span class="metric-bar-name">Sree Vastram (PRJ-085)</span>
+                  <span class="metric-bar-val">4% Velocity</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width: 4%;"></div>
+                </div>
+              </div>
+              <div class="metric-bar-group">
+                <div class="metric-bar-label">
+                  <span class="metric-bar-name">Herbal Ai (PRJ-087)</span>
+                  <span class="metric-bar-val">100% Velocity</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill progress-fill--green" style="width: 100%;"></div>
+                </div>
+              </div>
+              <div class="deck-footer-chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                16 Members assigned across 8 nodes
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Workforce & Attendance Hub -->
+          <article class="deck-card" data-index="1" data-pos="1" aria-label="Module 2: Workforce and Attendance Hub">
+            <div class="deck-card-header">
+              <span class="deck-kicker">02 / 04 &middot; Attendance Hub</span>
+              <span class="deck-pill">
+                <span class="deck-pill-dot is-green"></span>
+                26 Members
+              </span>
+            </div>
+            <div class="deck-card-body">
+              <div class="deck-title-row">
+                <span class="deck-icon-tile deck-icon-tile--green" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
+                </span>
+                <h2 class="deck-title">Live Shift &amp; Attendance</h2>
+              </div>
+              <div class="badge-row">
+                <span class="soft-badge soft-badge--green">On-Time Tracking</span>
+                <span class="soft-badge soft-badge--indigo">4 Leave Types</span>
+              </div>
+              <div class="mini-grid">
+                <div class="mini-stat">
+                  <div class="mini-stat-label">Active Shifts</div>
+                  <div class="mini-stat-value">IST Synced</div>
+                </div>
+                <div class="mini-stat">
+                  <div class="mini-stat-label">Auto-Checkout</div>
+                  <div class="mini-stat-value">7:00 PM</div>
+                </div>
+              </div>
+              <div class="deck-footer-chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                Two-shift logs, overtime &amp; holiday rules
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: Control & Geo-Fence Console -->
+          <article class="deck-card" data-index="2" data-pos="2" aria-label="Module 3: Control and Geo-Fence Console">
+            <div class="deck-card-header">
+              <span class="deck-kicker">03 / 04 &middot; Geo-Fence Console</span>
+              <span class="deck-pill">
+                <span class="deck-pill-dot is-violet"></span>
+                HQ Active
+              </span>
+            </div>
+            <div class="deck-card-body">
+              <div class="deck-title-row">
+                <span class="deck-icon-tile deck-icon-tile--violet" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                </span>
+                <h2 class="deck-title">Geo-Fence &amp; Office Control</h2>
+              </div>
+              <div class="badge-row">
+                <span class="soft-badge soft-badge--indigo">Admin Console</span>
+                <span class="soft-badge soft-badge--green">Zone Verified</span>
+              </div>
+              <div class="metric-bar-group">
+                <div class="metric-bar-label">
+                  <span class="metric-bar-name">Office Check-In Verification</span>
+                  <span class="metric-bar-val">Enabled</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill progress-fill--green" style="width: 100%;"></div>
+                </div>
+              </div>
+              <div class="metric-bar-group">
+                <div class="metric-bar-label">
+                  <span class="metric-bar-name">Late Check-In Approvals</span>
+                  <span class="metric-bar-val">Managed</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width: 72%;"></div>
+                </div>
+              </div>
+              <div class="deck-footer-chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                Toggle office boundaries &amp; shift windows
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4: Global Logs & Weekly Sync -->
+          <article class="deck-card" data-index="3" data-pos="3" aria-label="Module 4: Global Logs and Weekly Sync">
+            <div class="deck-card-header">
+              <span class="deck-kicker">04 / 04 &middot; Logs &amp; Weekly Sync</span>
+              <span class="deck-pill">
+                <span class="deck-pill-dot is-sky"></span>
+                Sync Active
+              </span>
+            </div>
+            <div class="deck-card-body">
+              <div class="deck-title-row">
+                <span class="deck-icon-tile deck-icon-tile--sky" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                </span>
+                <h2 class="deck-title">Daily &amp; Weekly Work Logs</h2>
+              </div>
+              <div class="badge-row">
+                <span class="soft-badge soft-badge--indigo">Excel Exports</span>
+                <span class="soft-badge soft-badge--slate">Compliance</span>
+              </div>
+              <div class="mini-grid">
+                <div class="mini-stat">
+                  <div class="mini-stat-label">Daily Reports</div>
+                  <div class="mini-stat-value">Tracked</div>
+                </div>
+                <div class="mini-stat">
+                  <div class="mini-stat-label">Weekly Sync</div>
+                  <div class="mini-stat-value">Skills + Updates</div>
+                </div>
+              </div>
+              <div class="deck-footer-chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+                Task reviews &amp; missed checkout logs
+              </div>
+            </div>
+          </article>
         </div>
 
-        <button class="btn-login slide-up delay-3" onclick="login()">
-          Sign In <i class="bi bi-arrow-right"></i>
+        <!-- Collapsible Carousel Controls -->
+        <button type="button" id="controlsToggle" class="controls-toggle" aria-expanded="false" aria-controls="controlsCollapse">
+          <span>Controls</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
         </button>
 
-        <div id="error" class="text-danger mt-3 text-center fw-semibold slide-up delay-3"></div>
+        <div class="controls-collapse" id="controlsCollapse">
+        <div class="carousel-controls">
+          <div class="nav-arrows">
+            <button type="button" id="prevCard" class="ctrl-arrow" aria-label="Previous module">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button type="button" id="nextCard" class="ctrl-arrow" aria-label="Next module">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <div class="dots-pill" role="tablist" aria-label="Choose module preview">
+            <button type="button" class="dot-btn is-active" data-dot="0" role="tab" aria-selected="true" aria-label="Show module 1"></button>
+            <button type="button" class="dot-btn" data-dot="1" role="tab" aria-selected="false" aria-label="Show module 2"></button>
+            <button type="button" class="dot-btn" data-dot="2" role="tab" aria-selected="false" aria-label="Show module 3"></button>
+            <button type="button" class="dot-btn" data-dot="3" role="tab" aria-selected="false" aria-label="Show module 4"></button>
+          </div>
+
+          <button type="button" id="toggleCycleBtn" class="ctrl-play" aria-label="Pause auto-play">
+            <svg id="cycleIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="10" y1="15" x2="10" y2="9"></line>
+              <line x1="14" y1="15" x2="14" y2="9"></line>
+            </svg>
+            <span id="cycleLabel">Pause cycle</span>
+          </button>
+        </div>
+        </div>
+
+        <p class="carousel-hint" id="carouselHint">Auto-play paused on hover &middot; Click to browse modules</p>
+
+        <p class="showcase-caption">
+          A unified operating ecosystem to track attendance, monitor geofencing, and manage team project velocity.
+        </p>
+
+        <p class="showcase-footer-mobile">&copy; 2026 SUN Nexus Solution</p>
       </div>
-    </div>
+    </aside>
   </div>
 
   <script src="js/ui-dialogs.js"></script>
-  <script src="js/auth.js"></script>
+  <script src="js/auth.js?v=2"></script>
+  <script>
+    (function () {
+      const btn = document.getElementById("controlsToggle");
+      const panel = document.getElementById("controlsCollapse");
+      if (!btn || !panel) return;
+      btn.addEventListener("click", () => {
+        const open = panel.classList.toggle("is-open");
+        btn.setAttribute("aria-expanded", String(open));
+      });
+    })();
+  </script>
 </body>
 
 </html>
