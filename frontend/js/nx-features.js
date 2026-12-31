@@ -185,8 +185,8 @@
         </div>
       </div>
       <div>
-        <label class="nx-label mb-1" for="nxNextTasks"><i class="bi bi-list-task text-success me-1"></i>Tasks for Next Day</label>
-        <input id="nxNextTasks" type="text" class="form-control" placeholder="Plan tomorrow's top priorities..." />
+        <label class="nx-label mb-1" for="nxNextTasks"><i class="bi bi-list-task text-success me-1"></i>Tasks for Next Day <span class="text-muted fw-normal text-lowercase">(optional)</span></label>
+        <input id="nxNextTasks" type="text" class="form-control" placeholder="Plan tomorrow's top priorities (optional)..." />
       </div>
     `;
 

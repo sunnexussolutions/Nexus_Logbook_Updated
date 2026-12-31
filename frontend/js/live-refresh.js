@@ -112,9 +112,37 @@
         transform: translateY(0);
       }
 
+      .nx-mobile-updated {
+        display: none;
+      }
+
       @media (max-width: 640px) {
         .nx-last-updated {
           display: none;
+        }
+        .nx-mobile-updated {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 3px 9px;
+          margin: 8px 14px 8px 0;
+          border-radius: 999px;
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
+          color: #64748b;
+          font-family: var(--nx-font-body, 'Inter', sans-serif);
+          font-size: 0.7rem;
+          font-weight: 500;
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+          order: 3;
+          align-self: center;
+          flex-shrink: 0;
+          box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .nx-mobile-updated i {
+          color: #10b981;
+          font-size: 0.76rem;
         }
         .nx-refresh-btn {
           width: 42px !important;
@@ -179,10 +207,16 @@
   }
 
   function updateTimestampUI(timeStr) {
+    const html = `<i class="bi bi-check2-circle"></i><span>Updated ${timeStr}</span>`;
     const label = document.getElementById("nxLastUpdatedLabel");
     if (label) {
-      label.innerHTML = `<i class="bi bi-check2-circle"></i><span>Updated ${timeStr}</span>`;
+      label.innerHTML = html;
       label.title = `Last refreshed at ${timeStr}`;
+    }
+    const mobileLabel = document.getElementById("nxMobileUpdatedLabel");
+    if (mobileLabel) {
+      mobileLabel.innerHTML = html;
+      mobileLabel.title = `Last refreshed at ${timeStr}`;
     }
     document.querySelectorAll(".nx-refresh-btn").forEach(btn => {
       btn.title = `Refresh live data (last updated ${timeStr})`;
@@ -248,6 +282,15 @@
     group.appendChild(ts);
     group.appendChild(btn);
     tools.insertBefore(group, tools.firstChild);
+
+    // Also place a mobile-only timestamp pill in Row 2 beside page title / Operational badge
+    const titleWrap = document.querySelector(".nx-page-title-wrap");
+    if (titleWrap && !document.getElementById("nxMobileUpdatedLabel")) {
+      const mTs = document.createElement("span");
+      mTs.id = "nxMobileUpdatedLabel";
+      mTs.className = "nx-mobile-updated";
+      titleWrap.appendChild(mTs);
+    }
 
     const initial = formatNow();
     try { sessionStorage.setItem(`nx_last_refresh_${location.pathname}`, initial); } catch (_) {}

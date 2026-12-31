@@ -135,53 +135,113 @@ function renderEmployees(users) {
   if (users.length === 0) {
     tableBody.innerHTML = `
       <tr>
-        <td colspan="7" class="text-center text-muted">No employees found</td>
+        <td colspan="7" class="text-center text-muted py-5">
+          <i class="bi bi-people fs-4 d-block mb-2 opacity-50"></i>
+          No employees found
+        </td>
       </tr>`;
     return;
   }
 
-  users.forEach(user => {
+  const AVATAR_PALETTES = [
+    { bg: "#eef2ff", fg: "#4338ca", bd: "#c7d2fe" },
+    { bg: "#ecfdf5", fg: "#047857", bd: "#a7f3d0" },
+    { bg: "#f0f9ff", fg: "#0369a1", bd: "#bae6fd" },
+    { bg: "#f5f3ff", fg: "#6d28d9", bd: "#ddd6fe" },
+    { bg: "#fffbeb", fg: "#b45309", bd: "#fde68a" },
+    { bg: "#fef2f2", fg: "#be123c", bd: "#fecdd3" }
+  ];
+
+  function getInitials(name) {
+    const parts = String(name || "?").replace(/\./g, " ").trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return "?";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function formatDisplayName(name) {
+    return String(name || "")
+      .replace(/\.([a-zA-Z])/g, ". $1")
+      .trim()
+      .split(/\s+/)
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
+  }
+
+  users.forEach((user, idx) => {
     const tr = document.createElement("tr");
+    const displayName = formatDisplayName(user.name);
+    const safeName = escapeHtml(displayName);
+    const safeEmail = escapeHtml(user.email || "");
+    const initials = getInitials(user.name);
+    const pal = AVATAR_PALETTES[(user.id || idx) % AVATAR_PALETTES.length];
+    const isLead = user.role === "TEAM_LEAD";
+    const isPaused = user.status === "PAUSED";
+    const escapedJsName = String(user.name || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
     tr.innerHTML = `
-      <td>${user.user_id}</td>
-      <td>${user.name}</td>
-      <td>${user.email}</td>
-      <td>
-        <span class="badge ${user.role === "TEAM_LEAD" ? "bg-primary" : "bg-secondary"}">
-          ${user.role}
+      <td style="white-space:nowrap;">
+        <span style="display:inline-block;padding:3px 8px;border-radius:7px;background:#f8fafc;border:1px solid #e2e8f0;color:#475569;font-size:0.74rem;font-weight:700;font-variant-numeric:tabular-nums;">
+          ${escapeHtml(user.user_id)}
         </span>
       </td>
       <td>
-        <span class="badge bg-${user.is_assigned ? "warning" : "success"}">
-          ${user.is_assigned ? "Assigned" : "Free"}
+        <div style="display:flex;align-items:center;gap:11px;min-width:210px;max-width:280px;">
+          <span style="width:36px;height:36px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.78rem;font-weight:700;letter-spacing:0.02em;background:${pal.bg};color:${pal.fg};border:1px solid ${pal.bd};">
+            ${escapeHtml(initials)}
+          </span>
+          <div style="min-width:0;display:flex;flex-direction:column;gap:2px;">
+            <div class="text-truncate" style="font-size:0.87rem;font-weight:600;color:#0f172a;line-height:1.25;letter-spacing:-0.01em;" title="${safeName}">${safeName}</div>
+            <div class="text-truncate" style="font-size:0.74rem;color:#64748b;line-height:1.25;" title="${safeEmail}">${safeEmail}</div>
+          </div>
+        </div>
+      </td>
+      <td style="white-space:nowrap;">
+        <span class="badge-sys" style="background:${isLead ? "#eef2ff" : "#f1f5f9"};color:${isLead ? "#4338ca" : "#475569"};">
+          ${isLead ? "Team Lead" : "Member"}
         </span>
       </td>
-      <td>
-        <span class="badge bg-${user.status === "PAUSED" ? "danger" : "info"}">
-          ${user.status || "ACTIVE"}
+      <td style="white-space:nowrap;">
+        <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:0.74rem;font-weight:600;line-height:1.15;background:${user.is_assigned ? "#fffbeb" : "#ecfdf5"};color:${user.is_assigned ? "#b45309" : "#047857"};border:1px solid ${user.is_assigned ? "#fde68a" : "#a7f3d0"};">
+          <span style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:${user.is_assigned ? "#f59e0b" : "#10b981"};"></span>
+          <span>${user.is_assigned ? "Assigned" : "Free"}</span>
         </span>
       </td>
-      <td>
+      <td style="white-space:nowrap;">
+        <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:0.74rem;font-weight:600;line-height:1.15;background:${isPaused ? "#fef2f2" : "#ecfdf5"};color:${isPaused ? "#dc2626" : "#047857"};border:1px solid ${isPaused ? "#fecaca" : "#a7f3d0"};">
+          <span style="width:6px;height:6px;border-radius:50%;flex-shrink:0;background:${isPaused ? "#ef4444" : "#10b981"};"></span>
+          <span>${isPaused ? "Paused" : "Active"}</span>
+        </span>
+      </td>
+      <td style="min-width:155px;max-width:190px;">
         ${renderShiftDropdown(user)}
       </td>
-      <td>
-        <div class="d-flex gap-2">
+      <td style="white-space:nowrap;">
+        <div class="d-inline-flex align-items-center gap-1">
           <button
-            class="btn btn-sm btn-primary"
-            onclick="openMessageModal(${user.id}, '${user.name.replace(/'/g, "\\'")}')">
-            Message
+            type="button"
+            class="nx-btn nx-btn-outline nx-btn-sm"
+            style="padding:5px 9px;font-size:0.76rem;color:#4f46e5;border-color:#e0e7ff;background:#f5f3ff;"
+            title="Message ${safeName}"
+            onclick="openMessageModal(${user.id}, '${escapedJsName}')">
+            <i class="bi bi-chat-dots"></i><span class="d-none d-xl-inline ms-1">Msg</span>
           </button>
           <button
-            class="btn btn-sm ${user.status === "PAUSED" ? "btn-success" : "btn-warning"}"
+            type="button"
+            class="nx-btn nx-btn-outline nx-btn-sm"
+            style="padding:5px 9px;font-size:0.76rem;color:${isPaused ? "#059669" : "#b45309"};border-color:${isPaused ? "#a7f3d0" : "#fde68a"};background:${isPaused ? "#ecfdf5" : "#fffbeb"};"
+            title="${isPaused ? "Unpause" : "Pause"} ${safeName}"
             onclick="toggleMemberStatus(${user.id}, '${user.status || "ACTIVE"}')">
-            ${user.status === "PAUSED" ? "Unpause" : "Pause"}
+            <i class="bi ${isPaused ? "bi-play-circle" : "bi-pause-circle"}"></i><span class="d-none d-xl-inline ms-1">${isPaused ? "Unpause" : "Pause"}</span>
           </button>
           <button
-            class="btn btn-sm btn-danger"
+            type="button"
+            class="nx-btn nx-btn-outline nx-btn-sm"
+            style="padding:5px 9px;font-size:0.76rem;color:#dc2626;border-color:#fecaca;background:#fef2f2;${user.is_assigned ? "opacity:0.45;" : ""}"
+            title="${user.is_assigned ? "Unassign before deleting" : "Delete " + safeName}"
             ${user.is_assigned ? "disabled" : ""}
             onclick="deleteUser(${user.id}, '${user.role}')">
-            Delete
+            <i class="bi bi-trash3"></i>
           </button>
         </div>
       </td>

@@ -112,23 +112,34 @@ function renderProjects() {
     return;
   }
 
-  filtered.forEach(p => {
+  filtered.forEach((p, idx) => {
     const isCompleted = p.status === "COMPLETED";
     const progress = p.total_steps > 0
       ? Math.round((p.completed_steps / p.total_steps) * 100)
       : 0;
 
-    const progressColor = isCompleted
-      ? "#00875a"
-      : progress >= 75
-        ? "#00875a"
-        : progress >= 40
-          ? "#ffab00"
-          : "#de350b";
+    const progressColor = isCompleted || progress >= 75
+      ? "#10b981"
+      : progress >= 40
+        ? "#f59e0b"
+        : "#ef4444";
 
     const statusBadge = isCompleted
-      ? `<span class="badge bg-success">COMPLETED</span>`
-      : `<span class="badge bg-primary">ONGOING</span>`;
+      ? `<span class="nx-dot-pill nx-dot-pill--green">Completed</span>`
+      : `<span class="nx-dot-pill nx-dot-pill--indigo">Ongoing</span>`;
+
+    const leadParts = String(p.team_lead_name || "").replace(/\./g, " ").trim().split(/\s+/).filter(Boolean);
+    const leadInit = leadParts.length > 1
+      ? (leadParts[0][0] + leadParts[leadParts.length - 1][0]).toUpperCase()
+      : (leadParts[0] || "?").slice(0, 2).toUpperCase();
+    const palettes = [
+      ["#eef2ff", "#4338ca", "#c7d2fe"],
+      ["#ecfdf5", "#047857", "#a7f3d0"],
+      ["#f0f9ff", "#0369a1", "#bae6fd"],
+      ["#f5f3ff", "#6d28d9", "#ddd6fe"],
+      ["#fffbeb", "#b45309", "#fde68a"]
+    ];
+    const pal = palettes[idx % palettes.length];
 
     const createdDate = p.created_at
       ? new Date(p.created_at).toLocaleDateString("en-IN", {
@@ -139,35 +150,39 @@ function renderProjects() {
       : "—";
 
     const tr = document.createElement("tr");
-    if (isCompleted) tr.style.opacity = "0.7";
+    if (isCompleted) tr.style.opacity = "0.85";
 
     tr.innerHTML = `
       <td>
-        <div class="fw-bold">${p.project_name}</div>
-        ${p.description ? `<div class="text-muted small" style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${p.description}</div>` : ''}
+        <div style="font-size:0.88rem;font-weight:600;color:#0f172a;line-height:1.25;">${p.project_name}</div>
+        ${p.description ? `<div class="text-muted text-truncate" style="max-width:220px;font-size:0.74rem;margin-top:2px;">${p.description}</div>` : ''}
       </td>
       <td>
         ${p.team_lead_name
-        ? `<span class="fw-semibold">${p.team_lead_name}</span>
-             <div class="text-muted small">${p.team_lead_code || ''}</div>`
+        ? `<div class="nx-cell-user" style="min-width:165px;">
+             <span class="nx-avatar-tile" style="width:32px;height:32px;border-radius:10px;font-size:0.72rem;background:${pal[0]};color:${pal[1]};border-color:${pal[2]};">${leadInit}</span>
+             <div style="min-width:0;">
+               <div class="text-truncate" style="font-size:0.84rem;font-weight:600;color:#0f172a;line-height:1.25;">${p.team_lead_name}</div>
+               <div style="font-size:0.72rem;color:#64748b;font-variant-numeric:tabular-nums;">${p.team_lead_code || ''}</div>
+             </div>
+           </div>`
         : `<span class="text-muted">—</span>`
       }
       </td>
-      <td>
-        <span class="fw-bold">${p.member_count}</span>
-        <span class="text-muted small">member${p.member_count !== 1 ? 's' : ''}</span>
+      <td style="white-space:nowrap;">
+        <span class="nx-id-pill">${p.member_count} member${p.member_count !== 1 ? 's' : ''}</span>
       </td>
-      <td>
+      <td style="min-width:140px;">
         <div class="d-flex align-items-center gap-2">
           <div class="progress-mini flex-grow-1">
             <div class="progress-mini-bar" style="width:${progress}%; background:${progressColor};"></div>
           </div>
-          <span class="fw-bold small" style="min-width:35px;">${progress}%</span>
+          <span class="fw-bold small" style="min-width:35px;font-variant-numeric:tabular-nums;">${progress}%</span>
         </div>
-        <div class="text-muted small mt-1">${p.completed_steps}/${p.total_steps} steps</div>
+        <div class="text-muted" style="font-size:0.72rem;margin-top:2px;">${p.completed_steps}/${p.total_steps} steps</div>
       </td>
-      <td>${statusBadge}</td>
-      <td><span class="small text-muted">${createdDate}</span></td>
+      <td style="white-space:nowrap;">${statusBadge}</td>
+      <td style="white-space:nowrap;"><span class="small text-muted">${createdDate}</span></td>
       <td>
         <div class="d-flex gap-1">
           <button class="btn-sys btn-sys-default border" style="font-size:11px; padding:3px 10px;"

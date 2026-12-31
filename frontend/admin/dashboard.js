@@ -1152,20 +1152,64 @@ async function loadWorkReportDashboard() {
   const tbody = document.getElementById("workReportTable");
   tbody.innerHTML = "";
 
-  data.forEach(user => {
+  const palettes = [
+    ["#eef2ff", "#4338ca", "#c7d2fe"],
+    ["#ecfdf5", "#047857", "#a7f3d0"],
+    ["#f0f9ff", "#0369a1", "#bae6fd"],
+    ["#f5f3ff", "#6d28d9", "#ddd6fe"],
+    ["#fffbeb", "#b45309", "#fde68a"],
+    ["#fef2f2", "#be123c", "#fecdd3"]
+  ];
+
+  const attStyleMap = {
+    PRESENT: "nx-dot-pill--green",
+    CHECKED_IN: "nx-dot-pill--indigo",
+    ABSENT: "nx-dot-pill--rose",
+    LATE: "nx-dot-pill--amber",
+    ON_LEAVE: "nx-dot-pill--indigo",
+    HOLIDAY: "nx-dot-pill--slate"
+  };
+
+  data.forEach((user, idx) => {
     const tr = document.createElement("tr");
+    const rawName = String(user.name || "?");
+    const displayName = rawName
+      .replace(/\.([a-zA-Z])/g, ". $1")
+      .trim()
+      .split(/\s+/)
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
+    const parts = rawName.replace(/\./g, " ").trim().split(/\s+/).filter(Boolean);
+    const initials = parts.length > 1
+      ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+      : (parts[0] || "?").slice(0, 2).toUpperCase();
+    const pal = palettes[(user.id || idx) % palettes.length];
+
+    const roleUpper = String(user.role || "").toUpperCase();
+    const roleLabel = roleUpper === "ADMIN" ? "Admin" : (roleUpper === "TEAM_LEAD" ? "Team Lead" : "Member");
+    const roleCls = roleUpper === "ADMIN" ? "nx-dot-pill--indigo" : (roleUpper === "TEAM_LEAD" ? "nx-dot-pill--amber" : "nx-dot-pill--slate");
+
+    const attUpper = String(user.attendance_status || "ABSENT").toUpperCase();
+    const attLabel = attUpper.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+    const attCls = attStyleMap[attUpper] || "nx-dot-pill--slate";
+
+    const isSubmitted = user.work_report_status === "SUBMITTED";
 
     tr.innerHTML = `
-      <td>${user.user_id}</td>
-      <td>${user.name}</td>
-      <td>${user.role}</td>
-      <td>${user.shift_name || "-"}</td>
-      <td>${user.attendance_status || "ABSENT"}</td>
+      <td style="white-space:nowrap;"><span class="nx-id-pill">${user.user_id}</span></td>
       <td>
-        ${user.work_report_status === "SUBMITTED"
-        ? '<span class="text-success">SUBMITTED</span>'
-        : '<span class="text-danger">NOT SUBMITTED</span>'
-      }
+        <div class="nx-cell-user" style="min-width:190px;">
+          <span class="nx-avatar-tile" style="width:34px;height:34px;border-radius:10px;font-size:0.74rem;background:${pal[0]};color:${pal[1]};border-color:${pal[2]};">${initials}</span>
+          <span class="text-truncate" style="font-size:0.86rem;font-weight:600;color:#0f172a;">${displayName}</span>
+        </div>
+      </td>
+      <td style="white-space:nowrap;"><span class="nx-dot-pill ${roleCls}">${roleLabel}</span></td>
+      <td style="white-space:nowrap;"><span class="small text-muted fw-medium">${user.shift_name || "—"}</span></td>
+      <td style="white-space:nowrap;"><span class="nx-dot-pill ${attCls}">${attLabel}</span></td>
+      <td style="white-space:nowrap;">
+        <span class="nx-dot-pill ${isSubmitted ? "nx-dot-pill--green" : "nx-dot-pill--rose"}">
+          ${isSubmitted ? "Submitted" : "Not Submitted"}
+        </span>
       </td>
     `;
 
